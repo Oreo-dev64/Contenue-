@@ -21,5 +21,9 @@
 - Timings : transcription Scribe -> `video/words/<nom>.json`.
 - Build : `node build.mjs src_<nom>.html <nom>.html` ; rendu : `node render.mjs <nom>.html <nom>.mp4 60 4 4` ;
   mix : `./mixv.sh <nom> voix_<nom>.mp3 <durée>`.
-- Prix actuel du fournisseur : 19 € (fournisseur + groupe privé). Pas de musique (l'utilisateur l'ajoute). Livrer `_final` (voix + bruitages) et `_voix_seule`, en 60 fps.
+- Prix actuel du fournisseur : 19 € (fournisseur + groupe privé). Pas de musique (l'utilisateur l'ajoute). Livrer en 60 fps.
+
+## Livraison (consigne de l'utilisateur)
+- Envoyer UN seul fichier par vidéo : la version `_final` (voix + bruitages). Ne pas envoyer `_voix_seule` ni de doublon.
+- Faire toutes les vidéos demandées en amont, puis les envoyer toutes ensemble dans un seul envoi, une fois terminées.
 - Ne jamais inventer de prix d'achat : les demander à l'utilisateur.
