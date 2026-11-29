@@ -1,10 +1,10 @@
-# 👋 BIENVENUE DANS LA SIDORF TEAM
+# 👋 BIENVENUE SUR RESELL MASTER
 
 Ici, tout est fait pour **lancer ta revente** et faire tes premières ventes sur Vinted. Prends 1 minute pour lire ce salon 👇
 
 ━━━━━━━━━━━━━━━━━━━━
 
-🔔 **#sidorf-updates**
+🔔 **#updates**
 Toutes les nouveautés : nouveaux articles, nouvelles pépites, nouvelles marques. Active les notifications pour ne rien rater.
 
 💰 **#résultats-membres**
