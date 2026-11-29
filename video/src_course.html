@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La course — Fournisseur 19€</title>
+<style>
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;background:#0B0B10}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}
+.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.p3{transform-style:preserve-3d}
+.lt{display:inline-block;overflow:hidden;vertical-align:top;line-height:1.12;padding:0 .08em;margin:0 -.08em}
+.lt>span{display:inline-block}
+</style></head>
+<body>
+<div id="stage"></div>
+<script src="three.min.js"></script>
+<script src="lib.js"></script>
+<script src="town.js"></script>
+<script>
+/* VIDÉO 21 — « LA COURSE » (storytime 3D, Phenom Élite 30 € vs 130 € sur Vinted)   voix : voix_course.mp3
+   Défi de Kevin → Kevin en Phenom 130 € (vraie annonce) → moi le même 30 € (freeze + scratch) → 3·2·1 GO →
+   sprint dans la ville → je franchis la ligne, Kevin arrive épuisé → « −100 € » → même bas, prix différent →
+   catégories → 19 € lien en bio. */
+const IMG = "assets/vinted_phenom.png", IW = 1170, IH = 2532;
+const WORDS = WORDS_JSON("course");
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.0);
+const T = { course: wt('^course'), lui: wt('^Lui'), phen: wt('^Phenom', 0), achete: wt('^acheté'), c130: wt('^cent$', 0), vint: wt('^Vinted'), moi: wt('^Moi'), meme: wt('^même'), t30: wt('^trente', 1), fin: wt('^Kevin', 1), et: wt('^Et$', 0, ''), trois: wt('^Trois'), deux: wt('^deux'), un: wt('^un\\.'), go: wt('^partez'), perdu0: wt('^perdu', 0), c100: wt('^cent$', 1), diff: wt('^différence'), bas: wt('^bas'), ou: wt('^où'), mon: wt('^Mon'), run: wt('^running'), str: wt('^streetwear'), snk: wt('^sneakers'), dix: wt('^Dix-neuf'), lien: wt('^lien') };
+const SX = -12, FX = 16, CUTS = [];
+
+async function init() {
+  await loadFonts();
+  const stage = document.getElementById('stage');
+  const TW = Town(stage, { seed: 21 });
+  const { V, box, M } = TW;
+  // ligne de départ + arche d'arrivée
+  box(.6, .02, 8, 0xffffff, SX + .8, .08, 0);
+  const arch = new THREE.Group(); arch.position.set(FX, 0, 0); TW.scene.add(arch);
+  box(.5, 6, .5, 0x111111, 0, 3, -4.2, arch); box(.5, 6, .5, 0x111111, 0, 3, 4.2, arch);
+  box(.4, 1.4, 9, TW.signMat('ARRIVÉE', '#C6FF3D', '#0B0B10', 1024, 160, 'bold 110px AB').map((m, i) => i === 4 ? m : m), 0, 6, 0, arch).rotation.y = Math.PI / 2;
+  const tape = box(.06, .12, 8.4, 0xFF3B30, FX, 2.2, 0);
+  const tapeL = box(.06, .12, 4.2, 0xFF3B30, FX, 2.2, -2.1), tapeR = box(.06, .12, 4.2, 0xFF3B30, FX, 2.2, 2.1); tapeL.visible = tapeR.visible = false;
+  // personnages (bas Phenom noir)
+  const HERO = TW.makeChar({ skin: SKINS[0], hair: 0x5A3A22, top: 0x2F47FF, pants: 0x151518, stripe: 0x2a2a2e });
+  const KEV = TW.makeChar({ skin: SKINS[1], hair: 0x111111, cap: 0xFF3B30, top: 0xffffff, pants: 0x151518, stripe: 0x2a2a2e });
+  const fans = TW.makeCrowd(16, 3).map((o, i) => ({ ...o, x: -26 + (i >> 1) * 4 + (i % 2) * 2, z: i % 2 ? 6.5 : -6.5 }));
+  // overlays
+  const ov = E(stage, '', '', 'full');
+  const L = {
+    defi: TBubble(ov, 'Une course ?!', 64), phen: TPill(ov, 'PHENOM ÉLITE', C.ink, C.lime, 64), p130: TPill(ov, '130 €', C.red, '#fff', 100),
+    p30: TPill(ov, '30 €', C.lime, C.ink, 120), m100: TPill(ov, '−100 €', C.red, '#fff', 120), win: TPill(ov, 'GAGNÉ !', '#FFD23F', C.ink, 110),
+    k130: TPill(ov, '130 €', C.red, '#fff', 70), h30: TPill(ov, '30 €', C.lime, C.ink, 70), same: TBubble(ov, 'LE MÊME BAS', 56),
+  };
+  const card = E(ov, `width:520px;padding:16px;background:#fff;border-radius:30px;box-shadow:0 30px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:12px;align-items:center`, '', 'L');
+  Crop(card, IMG, IW, IH, 35, 540, 550, 925, 300, 'position:relative;border-radius:18px');
+  Crop(card, IMG, IW, IH, 51, 1718, 1063, 300, 488, 'position:relative;border-radius:14px');
+  const cd = Tx(ov, '', `font:420px AB;color:#fff;-webkit-text-stroke:24px ${C.ink};paint-order:stroke fill`);
+  const lines = Array.from({ length: 24 }, (_, i) => ({ e: E(ov, `height:${4 + (i % 3) * 3}px;width:${200 + (i * 53) % 300}px;background:rgba(255,255,255,.7);border-radius:4px`, '', 'L'), y: 200 + (i * 71) % 1300, sp: 3000 + (i * 137) % 2000 }));
+  const conf = Array.from({ length: 40 }, (_, i) => ({ e: E(ov, `width:${18 + (i * 7) % 22}px;height:${8 + (i * 5) % 12}px;background:${[C.lime, '#fff', '#FFD23F', C.blue][i % 4]};border-radius:3px`, '', 'L'), a: i / 40 * Math.PI * 2, d: 400 + (i * 37) % 500, r: (i * 97) % 900 }));
+  const freeze = E(ov, `background:rgba(11,11,16,.35);mix-blend-mode:multiply`, '', 'full');
+  const limeBg = E(stage, `background:${C.lime}`, '', 'full');
+  const fl = Flood(stage, C.lime, 540, 900, T.mon - .2, T.mon + .1);
+  const stk = [['RUNNING', 'run', T.run, 320, 600, -8, C.ink, C.lime], ['STREETWEAR', 'hood', T.str, 700, 900, 6, C.blue, '#fff'], ['SNEAKERS', 'sneak', T.snk, 360, 1180, -5, C.ink, C.lime]].map(([l, ic, t0, x, y, r, b, f]) => ({ el: E(stage, `display:flex;align-items:center;gap:16px;background:${b};border-radius:30px;padding:20px 34px 20px 22px;width:max-content;box-shadow:0 20px 40px rgba(0,0,0,.25)`, `${icon(ic, f, b === C.ink ? '#333' : C.ink, 120)}<span style="font:70px AB;color:${f}">${l}</span>`, 'L'), t0, x, y, r }));
+  const end = EndCard(stage, T.dix - .25, { tPill: T.lien, price: '19€', sub: 'FOURNISSEUR + GROUPE PRIVÉ', cats: 'RUNNING · STREETWEAR · SNEAKERS' });
+  const overlays = Overlays(stage, { scenes: [[0, '']], hud: false });
+  const caption = WordCaption(stage, WORDS, { hideAfter: T.lien - .1 });
+
+  const SHOTS = [
+    [0, V(SX + 3.5, 3.3, 4.5), V(SX + 3, 3.2, 3.5), V(SX, 2.7, -1.5), V(SX, 2.7, -1.5)],
+    [T.lui - .1, V(SX + 4.2, 3.0, -1.5), V(SX + 3.4, 2.9, -1.5), V(SX, 2.6, -1.5), V(SX, 2.6, -1.5)],
+    [T.moi - .1, V(SX + 4.2, 3.0, 1.5), V(SX + 3.4, 2.9, 1.5), V(SX, 2.6, 1.5), V(SX, 2.6, 1.5)],
+    [T.trois - .1, V(SX + 10, 2.6, 0), V(SX + 8.5, 2.4, 0), V(SX, 2.0, 0), V(SX, 2.0, 0)],
+    [T.go - .05, V(0, 3, 9), V(0, 3, 9), V(0, 2, 0), V(0, 2, 0)],
+    [T.fin - .15, V(FX + 9, 3.2, 2.5), V(FX + 7.5, 3, 2), V(FX, 2.2, 0), V(FX, 2.2, 0)],
+    [T.et - .1, V(FX + 8.5, 3.2, -1.5), V(FX + 7.8, 3.1, -1.5), V(FX + 2, 2.4, -1.5), V(FX + 2, 2.4, -1.5)],
+    [T.diff - .15, V(FX + 3.8, 3.6, 10.5), V(FX + 3.8, 3.4, 9.5), V(FX + 3.8, 2.0, 0), V(FX + 3.8, 2.0, 0)],
+  ];
+  SHOTS.forEach(s => CUTS.push(s[0]));
+  const raceX = (t, who) => { const u = seg(t, T.go, who ? T.fin + .05 : T.fin + 1.1); return lerp(SX, FX + (who ? 1.5 : -.5), who ? easeIn(u) * .3 + u * .7 : u * u * .4 + u * .6); };
+
+  window.seek = function (TT) {
+    const t = clamp(TT, 0, DUR - 1e-4);
+    // spectateurs
+    fans.forEach(o => { o.c.pose({ x: o.x, z: o.z, ry: o.z > 0 ? Math.PI : 0, wave: t > T.go ? 1 : 0, ph: t * 5 + o.i, bob: t > T.go ? Math.abs(Math.sin(t * 7 + o.i)) * .25 : 0 }); o.c.face(t > T.go ? 'smile' : 'neutral'); });
+    // course
+    const racing = t >= T.go;
+    const hx = racing ? raceX(t, 1) : SX, kx = racing ? raceX(t, 0) : SX;
+    const hDone = t > T.fin + .05, kDone = t > T.fin + 1.1;
+    HERO.pose({ x: hDone ? FX + 1.5 + Math.min(4, (t - T.fin) * 3) : hx, z: 1.5, ry: (t < T.lui || t > T.diff - .2) ? (t > T.diff - .2 ? 0 : -Math.PI / 2 - .3) : Math.PI / 2, run: racing && !hDone ? 1 : 0, ph: t * 14, lean: t >= T.trois && t < T.go ? .35 : (racing && !hDone ? .2 : 0), wave: (hDone && t < T.c100) || t > T.mon ? 1 : 0, bob: Math.sin(t * 2.2) * .03 });
+    HERO.face(t > T.t30 ? 'smug' : 'smile');
+    KEV.pose({ x: kDone ? FX - .5 + Math.min(2.5, (t - T.fin - 1.1) * 3) : kx, z: -1.5, ry: t < T.lui ? Math.PI / 2 + .4 : (t > T.diff - .2 ? 0 : Math.PI / 2), run: racing && !kDone ? 1 : 0, ph: t * 11, lean: t >= T.trois && t < T.go ? .35 : (kDone ? .5 : racing ? .15 : 0), point: t < T.lui ? 1 : 0, armUp: win(t, T.vint, T.moi) ? .3 : 0 });
+    KEV.face(kDone || win(t, T.t30 + .2, T.trois) ? (t > T.c100 - .2 ? 'sad' : 'pant') : 'smug');
+    // ruban
+    const broke = t > T.fin + .05; tape.visible = !broke; tapeL.visible = tapeR.visible = broke;
+    if (broke) { const d = Math.min(1, (t - T.fin) * 2); tapeL.rotation.x = d * 1.2; tapeR.rotation.x = -d * 1.2; }
+    // caméra
+    let sh = TW.shotCam(SHOTS, t, DUR);
+    if (sh.i === 4) { sh.p = V(hx + 3.5, 6.5, 4.5); sh.l = V(hx + 1, 1.4, 0); }
+    const shake = (win(t, T.go, T.fin) ? .05 : 0) + (win(t, T.t30, T.t30 + .4) ? .05 : 0);
+    TW.render(t, sh.p, sh.l, { shake, fov: win(t, T.go, T.fin) ? 60 : 50 });
+    // étiquettes
+    TPop(L.defi, t, .5, T.lui - .1, 540, 520, -4);
+    TPop(L.phen, t, T.phen, T.moi - .1, 540, 470, -4);
+    TPop(L.p130, t, T.c130, T.moi - .1, 780, 470, 6);
+    { const v = win(t, T.achete, T.moi - .1); on(card, v); if (v) { const k = spring(t - T.achete, 12, .65); card.style.transform = P(lerp(1500, 760, k), 1150) + ` rotate(${lerp(15, 4, k)}deg) scale(.8)`; } }
+    TPop(L.p30, t, T.t30, T.trois - .1, 330, 520, -6, 2.6);
+    TPop(L.win, t, T.fin + .1, T.c100 - .15, 540, 520, -4);
+    TPop(L.m100, t, T.c100, T.diff - .15, 540, 520, 5, 2.6);
+    { const [kxp, kyp] = TW.proj(V(FX + 2, 4.5, -1.5)), [hxp, hyp] = TW.proj(V(FX + 5.5, 4.5, 1.5)); TPop(L.k130, t, T.diff, T.mon - .2, kxp, kyp, -5); TPop(L.h30, t, T.diff + .2, T.mon - .2, hxp, hyp, 5); }
+    TPop(L.same, t, T.bas, T.mon - .2, 540, 330, 0);
+    // compte à rebours
+    const cds = [[T.trois, '3'], [T.deux, '2'], [T.un, '1'], [T.go, 'GO !']]; let cur = null; cds.forEach(c => { if (t >= c[0]) cur = c; });
+    on(cd, !!cur && t < T.go + .6);
+    if (cur && t < T.go + .6) { cd.textContent = cur[1]; const k = spring(t - cur[0], 18, .45); cd.style.transform = P(540, 760) + ` scale(${lerp(2.4, 1, k)})`; cd.style.color = cur[1] === 'GO !' ? C.lime : '#fff'; cd.style.fontSize = cur[1] === 'GO !' ? '300px' : '420px'; }
+    lines.forEach(l => { const v = win(t, T.go + .1, T.fin); on(l.e, v); if (v) l.e.style.transform = `translate(${1300 - ((t * l.sp + l.y * 7) % 2600)}px,${l.y}px)`; });
+    conf.forEach(c => { const d = t - T.fin - .05; on(c.e, d > 0 && d < 1.4); if (d > 0) { const k = easeOut(seg(d, 0, 1.2)); c.e.style.transform = `translate(${540 + Math.cos(c.a) * c.d * k}px,${800 + Math.sin(c.a) * c.d * k + 500 * d * d}px) rotate(${c.r * d}deg)`; c.e.style.opacity = 1 - seg(d, 1.0, 1.4); } });
+    const fr = win(t, T.t30, T.t30 + .9); on(freeze, fr); freeze.style.opacity = fr ? .6 * (1 - seg(t, T.t30 + .6, T.t30 + .9)) : 0;
+    on(limeBg, t > T.mon + .08);
+    fl(t);
+    stk.forEach(s => { const v = win(t, s.t0 - .02, T.dix - .2); on(s.el, v); if (v) { const k = spring(t - s.t0, 15, .5); s.el.style.transform = P(s.x, s.y) + ` rotate(${s.r + (1 - k) * 30}deg) scale(${lerp(2.2, 1, k) * clamp(k * 2)})`; } });
+    end(t);
+    overlays(t, C.ink); caption(t);
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+  setupPreview(DUR, 'voix_course.mp3');
+}
+
+window.buildAudio = async function (ctx) {
+  const s = SFX(ctx);
+  const mu = TownMusic(ctx, DUR - .3, t => win(t, T.t30 - .05, T.t30 + 1.0) || win(t, T.trois - .1, T.go));
+  CUTS.forEach((x, i) => { if (x > .1) s.whoosh(x + .05, .4, .4, i % 2 ? .5 : -.5); });
+  s.pop(.5, 600, .25); s.pop(T.phen, 800, .25); s.cash(T.c130 + .1, .25); s.whoosh(T.achete, .4, .25);
+  mu.scratch(T.t30 - .05); s.impact(T.t30, .6); s.ding(T.t30 + .1, .2);
+  [T.trois, T.deux, T.un].forEach(x => mu.osc(x, .25, 'square', 660, 660, .15, .003)); mu.osc(T.go, .6, 'square', 1320, 1320, .18, .003); s.impact(T.go, .6);
+  mu.crowd(T.go, T.fin - T.go + 1.2); s.whoosh(T.go + .3, 1.2, .3);
+  s.impact(T.fin + .05, .8); s.ding(T.fin + .1, .3); for (let i = 0; i < 6; i++) s.pop(T.fin + .1 + i * .06, 900 + i * 150, .12);
+  s.buzz(T.c100, .14); s.stamp(T.c100 + .05, .6); s.pop(T.diff, 600, .2); s.pop(T.bas, 800, .25);
+  s.riser(T.mon - .5, T.mon + .1, .15); s.impact(T.mon + .1, .7); [T.run, T.str, T.snk].forEach((x, i) => s.pop(x, 600 + i * 150, .3));
+  s.impact(T.dix, .8); s.whoosh(T.dix, .5, .3); s.pop(T.lien, 700, .3); s.ringout(T.lien + .3);
+};
+init();
+</script>
+</body></html>
