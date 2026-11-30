@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kevin vs moi</title>
+<style>
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;background:#0B0B10}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}
+.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.p3{transform-style:preserve-3d}
+.lt{display:inline-block;overflow:hidden;vertical-align:top;line-height:1.12;padding:0 .08em;margin:0 -.08em}
+.lt>span{display:inline-block}
+</style></head>
+<body>
+<div id="stage"></div>
+<script src="lib.js"></script>
+<script>
+/* VIDÉO 24 — « KEVIN VS MOI » (motion design en écran partagé, aucun prix)   voix : voix_duel.mp3
+   Haut = Kevin (Vinted), bas = moi (fournisseur). Le panneau qui parle s'agrandit, « HUSS! » à chaque bascule,
+   score au centre (Kevin 0 – Moi 4). Gags : scroll infini 2 h, « Vu », colis vide + mouche, Kevin en PLS (couché).
+   Fin : « LA DIFFÉRENCE ? » → « ? » + LIEN EN BIO. Musique originale bounce 144 BPM. */
+const WORDS = WORDS_JSON("duel");
+const GROUPS = makeGroups(WORDS); GROUPS.forEach(g => g.words.forEach(w => { if (w.w === '1') w.w = 'UN'; }));
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.0);
+const K = n => wt('^Kevin', n), M = n => wt('^Moi', n, '');
+const T = { paire: wt('^paire', 0), scroll: wt('^scrolle'), heures: wt('^heures'), photo: wt('^photo'), taille: wt('^taille'), env: wt('^envoyé'), offre: wt('^offre'), vu: wt('^Vu'), pas: wt('^Pas$', 0, ''), qc: wt('^QC'), colis: wt('^colis'), vide: wt('^vide'), paire2: wt('^paire', 1), six: wt('^six'), pls: wt('^PLS'), rev: wt('^revendue'), diff: wt('^différence'), four: wt('^fournisseur'), lien: wt('^Lien') };
+const SE = T.four - .25;
+// [qui parle (0 = Kevin, 1 = moi, 2 = les deux), début]
+const B = [[2, 0], [0, K(1) - .1], [1, M(0) - .1], [0, K(2) - .1], [1, M(1) - .1], [0, K(3) - .1], [1, M(2) - .1], [0, K(4) - .1], [1, M(3) - .1], [2, T.diff - .25 - .1]];
+const SCORE = [T.env, T.qc, T.six, T.rev];
+const HITS = [[T.env, 10], [T.pas, 14], [T.vide, 16], [T.pls, 18], [T.rev, 12], [SE + .25, 16]];
+const SCENES = [[0, 'KEVIN VS MOI'], [B[1][1], 'ROUND 1'], [B[3][1], 'ROUND 2'], [B[5][1], 'ROUND 3'], [B[7][1], 'ROUND 4'], [B[9][1], 'RÉSULTAT'], [SE, 'LIEN EN BIO']];
+window.__T = T;
+
+async function init() {
+  await loadFonts();
+  const stage = document.getElementById('stage');
+  const world = E(stage, 'perspective:1600px', '', 'full');
+  const panel = (bgc) => { const p = E(world, `width:1080px;overflow:hidden;background:${bgc}`, '', 'L'); p.in = E(p, 'width:1080px;height:1920px;perspective:1400px', '', 'L'); return p; };
+  const PK = panel('#1C1D23'), PM = panel(C.blue);
+  const kev = KEVIN(PK.in), me = KEVIN(PM.in);
+  const tagK = Tx(PK.in, 'KEVIN', `font:56px AB;color:#fff;background:${C.red};padding:12px 26px 6px;border-radius:20px`);
+  const tagM = Tx(PM.in, 'MOI', `font:56px AB;color:${C.ink};background:${C.lime};padding:12px 26px 6px;border-radius:20px`);
+  const sub = (p, txt, css) => Tx(p.in, txt, css);
+  // B0
+  const shoe = E(world, '', icon('sneak', '#fff', C.lime, 300), 'L');
+  const same = Tx(world, 'LA MÊME PAIRE', `font:70px AB;color:${C.ink};background:#fff;padding:14px 30px 8px;border-radius:24px`);
+  // B1 : scroll infini
+  const ph = E(PK.in, `width:420px;height:640px;border-radius:56px;background:#0E0F13;border:10px solid #33343B;overflow:hidden`, '', 'L');
+  const feed = E(ph, 'position:absolute;left:0;top:0;width:100%');
+  for (let i = 0; i < 30; i++) E(feed, `position:absolute;left:${20 + (i % 2) * 195}px;top:${Math.floor(i / 2) * 230 + 20}px;width:180px;height:210px;border-radius:18px;background:${['#2B2D33', '#33363F', '#2A2C31'][i % 3]};display:flex;align-items:center;justify-content:center`, `<div style="opacity:.35">${icon(['sneak', 'hood', 'tee', 'run'][i % 4], '#fff', '#888', 120)}</div>`);
+  const timer = sub(PK, '0:00', `font:120px AB;color:${C.red};letter-spacing:-.03em`);
+  // B2 : photo + taille + envoyé
+  const pcard = E(PM.in, `width:360px;height:380px;background:#fff;border-radius:30px;padding:20px;box-shadow:0 24px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;gap:10px`, `<div style="width:320px;height:270px;border-radius:20px;background:${C.cream};display:flex;align-items:center;justify-content:center">${icon('sneak', C.ink, C.blue, 240)}</div><div style="font:44px AB;color:${C.ink}">PHOTO</div>`, 'L');
+  const size = E(PM.in, `display:flex;flex-direction:column;align-items:center;background:${C.lime};border-radius:30px;padding:20px 40px 14px;width:max-content;box-shadow:0 20px 40px rgba(0,0,0,.3)`, `<div style="font:500 26px JM;letter-spacing:.2em;color:${C.ink}">MA TAILLE</div><div style="font:150px AB;color:${C.ink};line-height:1">42</div>`, 'L');
+  const sent = Tx(PM.in, 'ENVOYÉ ✓', `font:90px AB;color:${C.ink};background:#fff;padding:18px 36px 10px;border-radius:26px`);
+  const plane = E(PM.in, '', svg('0 0 100 100', `<path d="M4 46 L96 6 L70 94 L48 60 Z" fill="#fff"/><path d="M48 60 L96 6 L40 52 Z" fill="${C.lime}"/>`, 160, 160), 'L');
+  // B3 : offre, Vu, pas de réponse
+  const offer = E(PK.in, `background:#3A3B42;color:#fff;font:600 54px IT;padding:28px 40px;border-radius:40px 40px 40px 10px;width:max-content`, 'Tu me fais une offre ? 🙏'.replace(' 🙏', ''), 'L');
+  offer.textContent = 'Dispo ? Je fais une offre';
+  const seen = Tx(PK.in, 'Vu', `font:600 40px IT;color:#9A9CA5`);
+  const noRep = Tx(PK.in, 'PAS DE RÉPONSE', `font:96px AB;color:${C.red};border:12px solid ${C.red};padding:18px 30px 8px;border-radius:20px;background:rgba(28,29,35,.9)`);
+  const crick = sub(PK, '*cri cri*', `font:italic 60px IS;color:#9A9CA5`);
+  // B4 : photos QC
+  const qc = [0, 1, 2].map(i => { const c = E(PM.in, `width:300px;height:330px;background:#fff;border-radius:28px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;gap:8px`, `<div style="width:264px;height:240px;border-radius:18px;background:${C.cream};display:flex;align-items:center;justify-content:center"><div style="transform:rotate(${[0, -14, 10][i]}deg) scaleX(${i === 1 ? -1 : 1})">${icon('sneak', C.ink, C.lime, 210)}</div></div><div style="font:40px AB;color:${C.ink}">QC ${i + 1} ✓</div>`, 'L'); c.fl = E(c, 'position:absolute;inset:0;border-radius:28px;background:#fff'); return c; });
+  // B5 : colis vide
+  const boxK = BOX(PK.in, 300); const lid = boxK.faces[4];
+  const vide = Tx(PK.in, 'VIDE', `font:170px AB;color:${C.red};border:14px solid ${C.red};padding:20px 40px 8px;border-radius:24px;background:rgba(28,29,35,.85)`);
+  const fly = E(PK.in, '', svg('0 0 40 30', `<ellipse cx="20" cy="18" rx="9" ry="7" fill="#111"/><ellipse cx="13" cy="8" rx="8" ry="5" fill="rgba(255,255,255,.7)"/><ellipse cx="27" cy="8" rx="8" ry="5" fill="rgba(255,255,255,.7)"/>`, 60, 45), 'L');
+  // B6 : ma paire en 6 jours
+  const boxM = BOX(PM.in, 280);
+  const pairM = E(PM.in, '', icon('sneak', '#fff', C.lime, 380), 'L');
+  const spark = [0, 1, 2, 3, 4, 5].map(() => Tx(PM.in, '✦', `font:70px AB;color:${C.lime}`));
+  const six = Tx(PM.in, 'REÇUE EN 6 JOURS', `font:66px AB;color:${C.ink};background:${C.lime};padding:14px 30px 8px;border-radius:22px`);
+  // B7 : PLS
+  const pls = EXT(PK.in, 'PLS', 260, 16, 80, C.red, '#7A1712', '#3A0B09');
+  // B8 : vendu
+  const sold = Tx(PM.in, 'VENDU ✓', `font:170px AB;color:${C.lime};border:14px solid ${C.lime};padding:20px 40px 8px;border-radius:24px;background:rgba(11,11,16,.85)`);
+  const notifV = E(PM.in, `display:flex;gap:18px;align-items:center;background:rgba(245,245,247,.96);border-radius:30px;padding:20px 26px;width:max-content;box-shadow:0 20px 40px rgba(0,0,0,.3)`, `<div style="width:70px;height:70px;border-radius:18px;background:${C.lime};display:flex;align-items:center;justify-content:center;font:44px AB;color:${C.ink}">✓</div><div style="font:800 38px IT;color:${C.ink}">Article vendu !</div>`, 'L');
+  // centre : VS + score
+  const divl = E(world, `width:1080px;height:10px;background:${C.lime}`, '', 'L');
+  const vs = E(world, `display:none;align-items:center;gap:22px;background:${C.lime};border:8px solid ${C.ink};border-radius:60px;padding:14px 34px 8px;width:max-content`, `<span style="font:60px AB;color:${C.ink}">VS</span>`, 'L');
+  const score = E(world, `display:flex;align-items:center;gap:16px;background:${C.ink};border-radius:40px;padding:12px 28px 6px;width:max-content;font:52px AB;color:#fff`, '<span style="color:#FF6B60">0</span><span style="opacity:.5">–</span><span class="sm" style="color:#C6FF3D">0</span>', 'L');
+  const sm = score.querySelector('.sm');
+  const diff = Tx(world, 'LA DIFFÉRENCE ?', `font:110px AB;color:#fff;-webkit-text-stroke:14px ${C.ink};paint-order:stroke fill;letter-spacing:-.03em`);
+  const huss = Tx(stage, 'HUSS!', `font:140px AB;color:#fff;-webkit-text-stroke:14px ${C.ink};paint-order:stroke fill;letter-spacing:-.02em`);
+  const limeBg = E(world, `background:${C.lime}`, '', 'full');
+  const fE = Flood(world, C.lime, 540, 900, SE, SE + .25);
+  const end = EndCard(world, SE + .25, { tPill: T.lien, price: '?', sub: 'FOURNISSEUR + GROUPE PRIVÉ', cats: 'SNEAKERS · RUNNING · STREETWEAR · LUXE' });
+  const overlays = Overlays(stage, { scenes: SCENES, label: 'RESELL MASTER', hud: false });
+  const caps = Captions(stage, GROUPS, { hideAfter: T.lien - .1, y: () => window.__split || 960 });
+  const bi = t => { let i = 0; B.forEach((b, k) => { if (t >= b[1]) i = k; }); return i; };
+
+  window.seek = function (TT) {
+    const t = clamp(TT, 0, DUR - 1e-4), i = bi(t), who = B[i][0];
+    const [sx, sy] = shakeAt(t, HITS); world.style.transform = `translate(${sx}px,${sy}px)`;
+    // répartition des panneaux (spring vers la cible)
+    let split = 960, prev = 960;
+    for (let k = 0; k <= i; k++) { const tg = B[k][0] === 0 ? 1290 : B[k][0] === 1 ? 630 : 960; split = lerp(prev, tg, spring(t - B[k][1], 16, .72)); prev = k < i ? tg : prev; }
+    { let v = 960; B.forEach((b, k) => { if (t >= b[1]) { const tg = b[0] === 0 ? 1290 : b[0] === 1 ? 630 : 960; v = lerp(v, tg, spring(t - b[1], 16, .72)); } }); split = v; }
+    window.__split = split; PK.style.height = split + 'px'; PM.style.top = split + 'px'; PM.style.height = (1920 - split) + 'px';
+    const kc = split / 2, mc = (1920 - split) / 2;            // centres locaux
+    PM.in.style.transform = `translateY(0)`;
+    const act = (b, t0, t1) => i === b && t >= t0 && (t1 === undefined || t < t1);
+    // personnages
+    const kS = who === 0 ? 1 : who === 2 ? .85 : .62, mS = who === 1 ? 1 : who === 2 ? .85 : .62;
+    const plsK = t > K(4) - .1 ? spring(t - K(4) + .1, 10, .55) : 0;
+    kev.pose({ x: who === 0 ? 250 : 540, y: kc + 60 + plsK * 120, s: kS * .9, rot: plsK * 90, m: i >= 3 ? -.8 : .3, br: i >= 3 ? 14 : 0, shock: win(t, T.vide, K(4) - .1) ? 1 : 0, gray: i >= 7 ? 1 : 0, blink: i === 1 ? .35 : 1 });
+    me.pose({ x: who === 1 ? 250 : 540, y: mc + 60, s: mS * .9, m: .9, glasses: i >= 2 ? spring(t - M(0) + .1, 14, .6) : 0 });
+    tagK.style.transform = `translate(60px,60px)`; tagM.style.transform = `translate(60px,40px)`;
+    // B0
+    { const v = i === 0; on(shoe, v); on(same, v); if (v) { shoe.style.transform = P(820, 1300) + ` rotate(${Math.sin(t * 3) * 8}deg) scale(${spring(t - .2, 14, .5)})`; same.style.transform = P(820, 1480) + ` rotate(-4deg) scale(${spring(t - T.paire, 16, .5)})`; } }
+    // B1
+    { const v = i === 1; on(ph, v); on(timer, v); if (v) { const k = spring(t - B[1][1], 14, .6); ph.style.transform = P(780, kc) + ` rotate(4deg) scale(${k})`; feed.style.transform = `translateY(${-((t - B[1][1]) * 1400) % 1840}px)`; const mins = Math.floor(lerp(0, 120, easeIn(seg(t, B[1][1] + .2, T.heures + .3)))); timer.textContent = `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}:00`; timer.style.transform = P(300, kc - 420) + ` scale(${k})`; } }
+    // B2
+    { on(pcard, act(2, T.photo - .1)); if (act(2, T.photo - .1)) pcard.style.transform = P(730, mc - 40) + ` rotate(${-6 + (1 - spring(t - T.photo + .1, 18, .5)) * 30}deg) scale(${lerp(1.6, 1, spring(t - T.photo + .1, 18, .5))})`;
+      on(size, act(2, T.taille - .05)); if (act(2, T.taille - .05)) size.style.transform = P(910, mc + 250) + ` rotate(8deg) scale(${spring(t - T.taille + .05, 18, .45)})`;
+      on(sent, act(2, T.env)); on(plane, act(2, T.env)); if (act(2, T.env)) { const d = t - T.env; sent.style.transform = P(700, mc - 330) + ` scale(${spring(d, 18, .45)})`; plane.style.transform = P(700 + d * 900, mc - 330 - d * 700) + ` rotate(-20deg)`; } }
+    // B3
+    { on(offer, act(3, T.offre - .4)); if (act(3, T.offre - .4)) offer.style.transform = `translate(330px,${kc - 380}px) scale(${spring(t - T.offre + .4, 16, .6)})`;
+      on(seen, act(3, T.vu)); if (act(3, T.vu)) seen.style.transform = `translate(${330 + offer.offsetWidth - 60}px,${kc - 250}px)`;
+      on(crick, act(3, T.vu + .3)); if (act(3, T.vu + .3)) crick.style.transform = P(780, kc + 120) + ` rotate(${Math.sin(t * 20) * 3}deg)`;
+      on(noRep, act(3, T.pas)); if (act(3, T.pas)) noRep.style.transform = P(640, kc + 170) + ` rotate(-8deg) scale(${lerp(2.6, 1, spring(t - T.pas, 20, .5))})`; }
+    // B4
+    qc.forEach((c, k) => { const t0 = B[4][1] + .35 + k * .3; on(c, act(4, t0)); if (act(4, t0)) { const kk = spring(t - t0, 16, .55); c.style.transform = P([520, 760, 990][k] - 40, mc - 20 + [0, -40, 10][k]) + ` rotate(${[-8, 3, 10][k] + (1 - kk) * 25}deg) scale(${lerp(1.5, .9, kk)})`; c.fl.style.opacity = 1 - seg(t, t0, t0 + .2); } });
+    // B5
+    { const v = act(5, B[5][1]); on(boxK, v); on(vide, v && t > T.vide); on(fly, v && t > T.vide - .2);
+      if (v) { const k = spring(t - B[5][1], 12, .55); boxK.style.transform = `translate(780px,${lerp(-300, kc + 120, k)}px) rotateX(-24deg) rotateY(${-30 + Math.sin(t * 2) * 6}deg)`;
+        const open = easeOut(seg(t, T.colis - .1, T.colis + .3)); lid.style.transform = `translate(-50%,-50%) rotateX(90deg) translateZ(150px) translateY(${-open * 150}px) rotateX(${open * 110}deg)`;
+        if (t > T.vide) { vide.style.transform = P(560, kc - 260) + ` rotate(-8deg) scale(${lerp(2.6, 1, spring(t - T.vide, 20, .5))})`; }
+        const fd = t - T.vide + .2; fly.style.transform = P(780 + Math.sin(fd * 9) * 160, kc - 60 + Math.cos(fd * 13) * 90 - fd * 40); } }
+    // B6
+    { const v = act(6, B[6][1]); on(boxM, v); on(pairM, v && t > T.paire2 - .1); on(six, v && t > T.six); spark.forEach(s => on(s, v && t > T.paire2));
+      if (v) { const k = spring(t - B[6][1], 12, .55); boxM.style.transform = `translate(780px,${lerp(-300, mc + 160, k)}px) rotateX(-24deg) rotateY(${30 + t * 20}deg) scale(${1 - .3 * seg(t, T.paire2 - .1, T.paire2 + .2)})`;
+        if (t > T.paire2 - .1) { const kp = spring(t - T.paire2 + .1, 12, .5); pairM.style.transform = P(760, lerp(mc + 160, mc - 160, kp)) + ` rotate(${-8 + Math.sin(t * 3) * 5}deg) scale(${kp})`; }
+        spark.forEach((s, k) => { const a = k / 6 * Math.PI * 2 + t, d = 220 + Math.sin(t * 4 + k) * 30; s.style.transform = P(760 + Math.cos(a) * d, mc - 160 + Math.sin(a) * d * .6) + ` scale(${spring(t - T.paire2, 14, .5) * (.7 + .3 * Math.sin(t * 8 + k))})`; });
+        if (t > T.six) six.style.transform = P(600, mc + 330) + ` rotate(-3deg) scale(${spring(t - T.six, 18, .45)})`; } }
+    // B7
+    { const v = act(7, T.pls - .05); on(pls, v); if (v) pls.style.transform = `translate(760px,${kc - 200}px) rotateX(10deg) rotateY(${Math.sin(t * 2) * 16}deg) rotate(-8deg) scale(${spring(t - T.pls + .05, 14, .5)})`; }
+    // B8
+    { on(notifV, act(8, B[8][1] + .2)); if (act(8, B[8][1] + .2)) notifV.style.transform = P(700, lerp(-100, mc - 300, spring(t - B[8][1] - .2, 16, .6)));
+      on(sold, act(8, T.rev)); if (act(8, T.rev)) sold.style.transform = P(700, mc + 60) + ` rotate(-8deg) scale(${lerp(2.6, 1, spring(t - T.rev, 20, .5))})`; }
+    // VS + score
+    { const pts = SCORE.filter(x => t >= x).length; sm.textContent = pts; const last = SCORE.filter(x => t >= x).pop();
+      const bump = last ? 1 + .35 * (1 - spring(t - last, 18, .5)) : 1;
+      divl.style.transform = `translate(0,${split - 5}px)`;
+      score.style.transform = P(1080 - 140, 110) + ` scale(${spring(t - .4, 14, .5) * bump})`; on(score, t < SE); }
+    { const v = false; on(diff, v); if (v) diff.style.transform = P(540, 960) + ` scale(${spring(t - T.diff + .1, 16, .45)})`; }
+    on(caps.el || document.body, true);
+    { let hc = null; B.slice(1).forEach(b => { if (t >= b[1] && t < b[1] + .45) hc = b; }); on(huss, !!hc); if (hc) { const d = t - hc[1]; const y = hc[0] === 0 ? 260 : hc[0] === 1 ? 1500 : 760; huss.style.transform = P(hc[0] === 2 ? 540 : 300, y) + ` rotate(${-8 + d * 12}deg) scale(${spring(d, 20, .45) * (1 - easeIn(seg(d, .3, .45)))})`; huss.style.color = hc[0] === 0 ? C.red : hc[0] === 1 ? C.lime : '#fff'; } }
+    on(limeBg, t > SE + .2);
+    fE(t); end(t);
+    overlays(t, C.ink); caps(t);
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+  setupPreview(DUR, 'voix_duel.mp3');
+}
+
+window.buildAudio = async function (ctx) {
+  const s = SFX(ctx);
+  BounceMusic(ctx, DUR - .3, t => win(t, T.vu, T.pas + .1) || win(t, SE - .4, SE + .3));
+  B.slice(1).forEach((b, i) => { s.whoosh(b[1] + .05, .45, .45, b[0] === 0 ? -.5 : .5); s.pop(b[1] + .05, b[0] === 0 ? 400 : 700, .15); });
+  s.pop(.2, 700, .2); s.pop(T.paire, 900, .2);
+  for (let x = B[1][1] + .2; x < T.heures + .3; x += .09) s.tick(x, 2600, .05);
+  s.impact(T.photo, .4); s.shutter(T.photo); s.pop(T.taille, 800, .25); s.whoosh(T.env + .2, .4, .3); s.ding(T.env, .2);
+  s.tone(T.offre - .4, .12, 'sine', 1100, 1400, .15); s.tick(T.vu, 1200, .15);
+  for (let x = T.vu + .35; x < T.pas; x += .32) { s.tone(x, .05, 'sine', 4200, 4300, .05); s.tone(x + .07, .05, 'sine', 4200, 4300, .05); }
+  s.stamp(T.pas, .8); s.buzz(T.pas + .05, .12);
+  for (let k = 0; k < 3; k++) { const t0 = B[4][1] + .35 + k * .3; s.shutter(t0); s.pop(t0 + .05, 800 + k * 150, .15); }
+  s.impact(B[5][1] + .3, .5); s.whoosh(T.colis, .3, .2); s.stamp(T.vide, .8); s.tone(T.vide - .2, 1.4, 'sawtooth', 210, 230, .03, .05);
+  s.impact(B[6][1] + .3, .5); s.pop(T.paire2, 900, .3); s.ding(T.paire2 + .05, .2); s.pop(T.six, 700, .25);
+  s.whooshDown(K(4) + .1, .5, .3); s.impact(T.pls, .7); s.buzz(T.pls + .05, .12);
+  s.tone(B[8][1] + .2, .15, 'sine', 1200, 1500, .18); s.stamp(T.rev, .7); s.cash(T.rev + .1, .25);
+  SCORE.forEach(x => s.pop(x + .02, 1200, .15));
+  s.riser(T.diff - .3, T.diff + .1, .1); s.impact(T.diff + .05, .5);
+  s.riser(SE - .5, SE + .25, .15); s.impact(SE + .25, .8); s.whoosh(SE + .3, .5, .3); s.pop(T.lien, 700, .3); s.ringout(T.lien + .3);
+};
+init();
+</script>
+</body></html>

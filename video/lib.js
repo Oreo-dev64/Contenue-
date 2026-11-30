@@ -110,7 +110,7 @@ function makeGroups(words, map = NUMFR, maxW = 3, maxC = 15) {
   return gs.map(g => ({ words: g, s: g[0].s - 0.04, e: 0 })).map((g, i, a) => (g.e = i + 1 < a.length ? Math.min(a[i + 1].s, g.words[g.words.length - 1].e + 0.6) : g.words[g.words.length - 1].e + 0.5, g));
 }
 function Captions(stage, groups, { y = 1440, hideAfter = 1e9, hideWin = [], hl = C.lime } = {}) {
-  const cap = E(stage, `left:540px;top:${y}px;font:76px AB;letter-spacing:-.01em;text-align:center;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:16px ${C.ink};line-height:1`, '', 'L');
+  const cap = E(stage, `left:540px;top:${typeof y === 'function' ? 0 : y}px;font:76px AB;letter-spacing:-.01em;text-align:center;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:16px ${C.ink};line-height:1`, '', 'L');
   let idx = -2, spans = [], fit = 1;
   return t => {
     let gi = -1; for (let i = 0; i < groups.length; i++) if (t >= groups[i].s && t < groups[i].e) gi = i;
@@ -122,6 +122,7 @@ function Captions(stage, groups, { y = 1440, hideAfter = 1e9, hideWin = [], hl =
     }
     on(cap, gi >= 0);
     if (gi < 0) return;
+    if (typeof y === 'function') cap.style.top = y(t) + 'px';
     const g = groups[gi], k = spring(t - g.s, 22, .6);
     cap.style.transform = `translate(-50%,-50%) scale(${fit * lerp(.75, 1, k)}) rotate(${(1 - k) * -3}deg)`;
     g.words.forEach((w, i) => {
@@ -289,4 +290,28 @@ function Flood(parent, color, x, y, ta, tb) {
 function Crop(parent, img, iw, ih, ox, oy, ow, oh, w, css = '') {
   const s = w / ow;
   return E(parent, `width:${w}px;height:${oh * s}px;background-image:url(${img});background-size:${iw * s}px ${ih * s}px;background-position:${-ox * s}px ${-oy * s}px;${css}`, '', 'L');
+}
+
+// ---------- musique originale « bounce » (≈144 BPM, ré mineur, trap ludique : 808, clap demi-temps, hats en rafales, marimba) ----------
+function BounceMusic(ctx, END, silent = () => false, { bpm = 144, gain = .5 } = {}) {
+  const s16 = 60 / bpm / 4, out = ctx.createGain(); out.gain.value = gain; out.connect(ctx.destination);
+  const r = rng(11), nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = r() * 2 - 1;
+  const env = (node, t, a, d, g) => { const gg = ctx.createGain(); gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(g, t + a); gg.gain.exponentialRampToValueAtTime(0.0001, t + d); node.connect(gg).connect(out); };
+  const osc = (t, d, type, f0, f1, g, a = .004) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(d, .08)); env(o, t, a, d, g); o.start(t); o.stop(t + d + .05); };
+  const nz = (t, d, type, f, g, q = 1) => { const src = ctx.createBufferSource(); src.buffer = nb; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; src.connect(fl); env(fl, t, .002, d, g); src.start(t, r() * .5); src.stop(t + d + .05); };
+  const ROOT = [73.42, 58.27, 87.31, 55.0];                       // Ré, Si♭, Fa, La
+  const MEL = [[0, 587.3], [3, 698.5], [6, 880], [8, 587.3], [10, 784], [11, 698.5], [14, 523.3]];
+  const MEL2 = [[0, 587.3], [2, 523.3], [3, 587.3], [6, 698.5], [8, 880], [10, 1046.5], [12, 880], [14, 784]];
+  for (let st = 0, t = 0; t < END; st++, t = st * s16) {
+    if (silent(t)) continue;
+    const bar = Math.floor(st / 16), i = st % 16, root = ROOT[bar % 4];
+    if (i === 0 || i === 7 || i === 10) { osc(t, .09, 'sine', 160, 50, .9); osc(t, i === 0 ? .7 : .4, 'sine', root, root, .55, .01); }
+    if (i === 8) { nz(t, .16, 'bandpass', 1500, .55, .7); nz(t + .012, .12, 'bandpass', 2200, .35, .9); }
+    const roll = bar % 2 === 1 && i >= 12;
+    if (roll) for (let k = 0; k < 3; k++) nz(t + k * s16 / 3, .03, 'highpass', 9000, .11);
+    else if (i % 2 === 0) nz(t, .04, 'highpass', 8500, i % 4 ? .09 : .14);
+    const m = (bar % 4 === 3 ? MEL2 : MEL).find(x => x[0] === i);
+    if (m && bar >= 1) { osc(t, .22, 'sine', m[1], m[1], .11, .002); osc(t, .08, 'triangle', m[1] * 2, m[1] * 2, .04, .002); }
+  }
+  return { osc, nz };
 }

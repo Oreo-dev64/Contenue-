@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La notif</title>
+<style>
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;background:#0B0B10}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}
+.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.p3{transform-style:preserve-3d}
+.lt{display:inline-block;overflow:hidden;vertical-align:top;line-height:1.12;padding:0 .08em;margin:0 -.08em}
+.lt>span{display:inline-block}
+</style></head>
+<body>
+<div id="stage"></div>
+<script src="lib.js"></script>
+<script>
+/* VIDÉO 23 — « LA NOTIF » (motion design, aucun prix)   voix : voix_notif.mp3
+   Téléphone qui vibre → notif « Photos QC prêtes » → photos sous tous les angles → VALIDER / REMBOURSÉ →
+   6 jours (calendrier) → « Ton colis est arrivé » → Kevin attend depuis 3 semaines (gris, J+21) → « ? » + LIEN EN BIO.
+   « HUSS! » + whoosh à chaque changement de scène, musique originale bounce 144 BPM. */
+const WORDS = WORDS_JSON("notif");
+const GROUPS = makeGroups(WORDS);
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.0);
+const T = { vibre: wt('^vibre'), notif: wt('^Notif'), qc: wt('^QC'), mon: wt('^Mon$', 0, ''), angles: wt('^angles'), avant: wt('^avant'), env: wt("^l'envoi"), ca: wt('^Ça'), valide: wt('^valide'), pas: wt('^Pas$', 0, ''), remb: wt('^Rembours'), six: wt('^Six'), ton: wt('^Ton$', 0, ''), arr: wt('^arrivé'), pend: wt('^Pendant'), kev: wt('^Kevin'), attend: wt('^attend'), vint: wt('^Vinted'), depuis: wt('^Depuis'), trois: wt('^trois'), sem: wt('^semaines'), four: wt('^fournisseur', 1), lien: wt('^Lien') };
+const SE = T.four - .25, LAUGH = T.sem + .55;
+const SC = [0, T.notif - .05, T.mon - .1, T.ca - .1, T.six - .1, T.pend - .1, SE];
+const BG = [[0, C.ink], [SC[2] + .25, C.blue], [SC[3], C.cream], [SC[4] + .25, C.lime], [SC[5], '#26272D'], [SE + .25, C.lime]];
+const HITS = [[T.vibre, 14], [T.notif, 10], [T.valide, 10], [T.remb, 16], [T.arr, 18], [T.sem, 12], [SE + .25, 16]];
+const SCENES = [[0, 'BZZZ'], [SC[1], 'NOTIF'], [SC[2], 'PHOTOS QC'], [SC[3], 'VALIDER'], [SC[4], 'LIVRAISON'], [SC[5], 'PENDANT CE TEMPS'], [SE, 'LIEN EN BIO']];
+window.__T = T;
+
+async function init() {
+  await loadFonts();
+  const stage = document.getElementById('stage');
+  const bg = E(stage, '', '', 'full');
+  const world = E(stage, 'perspective:1600px', '', 'full');
+  // ----- téléphone -----
+  const phone = E(world, `width:560px;height:1120px;border-radius:80px;background:#141419;border:14px solid #2B2D33;box-shadow:0 60px 120px rgba(0,0,0,.55);overflow:hidden`, '', 'L');
+  const scr = E(phone, `position:absolute;inset:0;background:linear-gradient(160deg,#2F47FF 0%,#121A5C 60%,#0B0B10 100%)`);
+  E(phone, `position:absolute;left:50%;top:22px;width:170px;height:44px;border-radius:30px;background:#000;transform:translateX(-50%)`);
+  const clock = E(phone, `position:absolute;left:0;right:0;top:150px;text-align:center;font:150px AB;color:#fff;letter-spacing:-.03em`, '09:41');
+  E(phone, `position:absolute;left:0;right:0;top:120px;text-align:center;font:600 30px IT;color:rgba(255,255,255,.75)`, 'samedi');
+  const notifEl = (title, txt, ic) => E(phone, `position:absolute;left:24px;right:24px;top:0;border-radius:34px;background:rgba(245,245,247,.96);padding:22px 24px;display:flex;gap:18px;align-items:center;box-shadow:0 20px 40px rgba(0,0,0,.35)`, `<div style="flex:none;width:84px;height:84px;border-radius:22px;background:${C.lime};display:flex;align-items:center;justify-content:center;font:50px AB;color:${C.ink}">${ic}</div><div><div style="font:700 26px IT;color:#555">${title} · maintenant</div><div style="font:800 34px IT;color:${C.ink};line-height:1.15;white-space:nowrap">${txt}</div></div>`);
+  const n1 = notifEl('FOURNISSEUR', 'Photos QC prêtes ✓', 'F'), n2 = notifEl('LIVRAISON', 'Ton colis est arrivé', '✓');
+  const bzz = [0, 1].map(i => Tx(world, 'BZZZ', `font:110px AB;color:${C.lime};-webkit-text-stroke:10px ${C.ink};paint-order:stroke fill`));
+  const smirk = Tx(world, 'POURQUOI ?', `font:120px AB;color:#fff;letter-spacing:-.03em`);
+  // ----- photos QC -----
+  const ANG = [['FACE', 0, 1], ['PROFIL', 1, -1], ['SEMELLE', 2, 1], ['ÉTIQUETTE', 3, -1]];
+  const qc = ANG.map(([lab, i, f]) => { const c = E(world, `width:420px;height:470px;background:#fff;border-radius:34px;padding:24px;box-shadow:0 30px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;gap:16px`, `<div style="width:372px;height:330px;border-radius:22px;background:${C.cream};display:flex;align-items:center;justify-content:center;overflow:hidden"><div style="transform:rotate(${[0, -12, 180, 8][i]}deg) scaleX(${f})">${i === 3 ? `<div style="font:500 30px JM;color:${C.ink};border:4px solid ${C.ink};padding:16px 20px;line-height:1.4;text-align:center">SIZE EU 42<br>US 8.5 · UK 7.5</div>` : icon('sneak', C.ink, C.blue, 300)}</div></div><div style="font:52px AB;color:${C.ink}">${lab}</div>`, 'L'); c.flash = E(c, `position:absolute;inset:0;border-radius:34px;background:#fff`); return c; });
+  const box1 = BOX(world, 300);
+  const stampAv = Tx(world, 'AVANT L\'ENVOI', `font:96px AB;color:${C.lime};border:12px solid ${C.lime};padding:20px 34px 10px;border-radius:20px;background:${C.ink}`);
+  // ----- valider / remboursé -----
+  const q = Tx(world, 'ÇA TE VA ?', `font:130px AB;color:${C.ink};letter-spacing:-.03em`);
+  const bOk = E(world, `display:flex;align-items:center;gap:24px;background:${C.lime};border:8px solid ${C.ink};border-radius:60px;padding:30px 60px 24px;width:max-content;box-shadow:0 16px 0 ${C.ink}`, `<span style="font:90px AB;color:${C.ink}">✓ VALIDER</span>`, 'L');
+  const bNo = E(world, `display:flex;align-items:center;gap:24px;background:#fff;border:8px solid ${C.ink};border-radius:60px;padding:30px 60px 24px;width:max-content;box-shadow:0 16px 0 ${C.ink}`, `<span style="font:90px AB;color:${C.red}">✗ PAS BON</span>`, 'L');
+  const cursor = E(world, 'width:110px;height:140px', svg('0 0 60 80', `<path d="M6 4 L6 62 L20 50 L30 74 L40 70 L30 46 L48 46 Z" fill="#fff" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>`, 110, 140), 'L');
+  const stampR = Tx(world, 'REMBOURSÉ', `font:150px AB;color:${C.red};border:14px solid ${C.red};padding:24px 40px 12px;border-radius:24px;background:rgba(237,235,228,.92)`);
+  // ----- 6 jours -----
+  const cal = E(world, `width:520px;height:560px;border-radius:44px;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.3);overflow:hidden`, `<div style="height:140px;background:${C.ink};display:flex;align-items:center;justify-content:center;font:500 44px JM;letter-spacing:.25em;color:${C.lime}">JOUR</div>`, 'L');
+  const calN = E(cal, `position:absolute;left:0;right:0;top:150px;text-align:center;font:330px AB;color:${C.ink};letter-spacing:-.05em;line-height:1.15`, '1');
+  const box2 = BOX(world, 340);
+  const later = Tx(world, '6 JOURS PLUS TARD', `font:84px AB;color:${C.ink};letter-spacing:-.02em`);
+  // ----- Kevin -----
+  const kev = KEVIN(world);
+  const bar = E(world, `width:820px;height:190px;border-radius:40px;background:#3A3B42;padding:30px 40px;display:flex;flex-direction:column;gap:22px`, `<div style="display:flex;justify-content:space-between;font:600 34px IT;color:#ddd"><span>Colis Vinted</span><span class="st">en attente…</span></div><div style="height:30px;border-radius:15px;background:#26272D;overflow:hidden"><div class="fill" style="height:100%;width:8%;background:${C.red};border-radius:15px"></div></div>`, 'L');
+  const jPlus = EXT(world, 'J+1', 230, 16, 70, C.red, '#7A1712', '#3A0B09');
+  const web = E(world, 'width:300px;height:300px', svg('0 0 100 100', `<g stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"><path d="M0 0 L100 100 M0 0 L100 40 M0 0 L40 100 M0 0 L100 0 M0 0 L0 100"/><path d="M30 0 Q22 22 0 30 M55 0 Q42 42 0 55 M80 0 Q62 62 0 80"/></g>`, 300, 300), 'L');
+  const haha = ['HAHA', 'MDR', 'HAHA'].map(s => Tx(world, s, `font:100px AB;color:${C.lime};-webkit-text-stroke:10px ${C.ink};paint-order:stroke fill`));
+  // ----- HUSS ! -----
+  const huss = Tx(stage, 'HUSS!', `font:150px AB;color:#fff;-webkit-text-stroke:14px ${C.ink};paint-order:stroke fill;letter-spacing:-.02em`);
+  const fE = Flood(world, C.lime, 540, 900, SE, SE + .25);
+  const end = EndCard(world, SE + .25, { tPill: T.lien, price: '?', sub: 'FOURNISSEUR + GROUPE PRIVÉ', cats: 'SNEAKERS · RUNNING · STREETWEAR · LUXE' });
+  const overlays = Overlays(stage, { scenes: SCENES, label: 'RESELL MASTER' });
+  const caps = Captions(stage, GROUPS, { hideAfter: T.lien - .1, y: 1560 });
+  const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };
+
+  window.seek = function (TT) {
+    const t = clamp(TT, 0, DUR - 1e-4), s = sc(t);
+    const bgc = stepColor(BG, t); bg.style.background = bgc;
+    const [sx, sy] = shakeAt(t, HITS); world.style.transform = `translate(${sx}px,${sy}px)`;
+    // téléphone : scène 0-1 (centre), scène 4 (retour pour « colis arrivé »)
+    const showPhone = s <= 1 || (s === 4 && t > T.ton - .35);
+    on(phone, showPhone);
+    if (showPhone) {
+      const vib = win(t, T.vibre - .05, T.notif + .3) ? Math.sin(t * 90) * 4 : 0;
+      const k = s <= 1 ? spring(t, 10, .7) : spring(t - T.ton + .35, 14, .6);
+      const zoom = s === 1 ? lerp(1, 1.28, ease(seg(t, T.notif, T.notif + .5))) : (s === 4 ? .82 : 1);
+      phone.style.transform = P(540, s === 4 ? 980 : lerp(1500, 960, k)) + ` rotate(${vib + (1 - k) * 12}deg) scale(${zoom * lerp(.7, 1, k)})`;
+      clock.textContent = s === 4 ? '18:06' : '09:41';
+      scr.style.background = s === 4 ? `linear-gradient(160deg,${C.lime} 0%,#5B7A12 70%,#0B0B10 100%)` : `linear-gradient(160deg,#2F47FF 0%,#121A5C 60%,#0B0B10 100%)`;
+      const showN = (el, t0) => { const v = t >= t0; on(el, v); if (v) { const kk = spring(t - t0, 16, .6); el.style.transform = `translateY(${lerp(-200, 380, kk)}px) scale(${lerp(.9, 1, kk)})`; } };
+      showN(n1, T.notif + .1); on(n1, s <= 1 && t >= T.notif + .1); showN(n2, T.ton); on(n2, s === 4 && t >= T.ton);
+    }
+    bzz.forEach((b, i) => { const v = win(t, T.vibre - .05, T.notif); on(b, v); if (v) b.style.transform = P(i ? 860 : 220, i ? 560 : 1220) + ` rotate(${(i ? 12 : -14) + Math.sin(t * 60) * 4}deg) scale(${spring(t - T.vibre + .05, 18, .4)})`; });
+    { const v = win(t, .2, T.vibre - .05); on(smirk, v); if (v) smirk.style.transform = P(540, 330) + ` scale(${spring(t - .2, 14, .5)})`; }
+    // QC
+    qc.forEach((c, i) => {
+      const t0 = T.mon + .05 + i * ((T.angles + .3 - T.mon) / 4), v = s === 2;
+      on(c, v && t >= t0); if (!(v && t >= t0)) return;
+      const k = spring(t - t0, 14, .6), out = easeIn(seg(t, T.avant - .1, T.avant + .2));
+      const x = [300, 780, 300, 780][i], y = [560, 600, 1100, 1140][i], r = [-6, 5, 4, -5][i];
+      c.style.transform = P(lerp(x, 540, out), lerp(y, 2400, out) - (1 - k) * 300) + ` rotate(${r + (1 - k) * 25}deg) scale(${lerp(1.4, .95, k) * (1 - out * .5)})`;
+      c.flash.style.opacity = 1 - seg(t, t0, t0 + .18);
+    });
+    { const v = s === 2 && t > T.avant - .05; on(box1, v); if (v) { const k = spring(t - T.avant + .05, 12, .55); box1.style.transform = `translate(540px,${lerp(-300, 980, k)}px) rotateX(-22deg) rotateY(${30 + t * 40}deg)`; } }
+    { const v = s === 2 && t > T.env; on(stampAv, v); if (v) { const k = spring(t - T.env, 20, .5); stampAv.style.transform = P(540, 640) + ` rotate(-8deg) scale(${lerp(2.6, 1, k)})`; } }
+    // valider / remboursé
+    { const v = s === 3; on(q, v); on(bOk, v); on(bNo, v); on(cursor, v); on(stampR, v && t > T.remb);
+      if (v) {
+        q.style.transform = P(540, 420) + ` scale(${spring(t - SC[3], 14, .5)})`;
+        const pOk = win(t, T.valide - .05, T.valide + .12), pNo = win(t, T.remb - .05, T.remb + .12);
+        bOk.style.transform = P(540, 800) + ` translateY(${pOk ? 14 : 0}px) scale(${spring(t - SC[3] - .1, 14, .55)})`;
+        bOk.style.boxShadow = `0 ${pOk ? 2 : 16}px 0 ${C.ink}`;
+        bNo.style.transform = P(540, 1080) + ` translateY(${pNo ? 14 : 0}px) scale(${spring(t - SC[3] - .2, 14, .55) * (t > T.pas ? 1.08 : 1)})`;
+        bNo.style.boxShadow = `0 ${pNo ? 2 : 16}px 0 ${C.ink}`;
+        const cx = kf([[SC[3], 900], [T.valide - .25, 620], [T.pas, 620], [T.remb - .25, 640]])(t), cy = kf([[SC[3], 1500], [T.valide - .25, 840], [T.pas, 840], [T.remb - .25, 1120]])(t);
+        cursor.style.transform = `translate(${cx}px,${cy}px) scale(${pOk || pNo ? .85 : 1})`;
+        if (t > T.remb) stampR.style.transform = P(540, 1000) + ` rotate(-10deg) scale(${lerp(2.8, 1, spring(t - T.remb, 20, .5))})`;
+      } }
+    // 6 jours
+    { const v = s === 4 && t < T.ton - .3; on(cal, v); on(later, v);
+      if (v) { const k = spring(t - SC[4] - .2, 14, .6); cal.style.transform = P(540, 880) + ` rotate(${-4 + Math.sin(t * 20) * .5}deg) scale(${k})`; calN.textContent = String(1 + Math.min(5, Math.floor(seg(t, SC[4] + .3, T.ton - .45) * 6)));
+        later.style.transform = P(540, 400) + ` scale(${spring(t - SC[4] - .3, 14, .5)})`; } }
+    { const v = s === 4 && t > T.arr; on(box2, v); if (v) { const k = spring(t - T.arr, 12, .5); box2.style.transform = `translate(540px,${lerp(-400, 1290, k)}px) rotateX(-20deg) rotateY(${-25 + (1 - k) * 90}deg) scale(.8)`; } }
+    // Kevin
+    { const v = s === 5; on(kev, v); on(bar, v); on(web, v && t > T.depuis); on(jPlus, v && t > T.depuis);
+      if (v) {
+        const k = spring(t - SC[5], 12, .6), laugh = t > LAUGH;
+        kev.pose({ x: 540, y: lerp(1500, 1010, k), s: 1.15, m: -.8, br: 14, gray: lerp(0, 1, seg(t, T.attend, T.depuis)), blink: .45 + .55 * (Math.sin(t * 3) > -.9 ? 1 : 0), look: 6, rot: Math.sin(t * 1.5) * 2 });
+        bar.style.transform = P(540, 470) + ` scale(${spring(t - T.attend, 14, .6)})`;
+        bar.querySelector('.fill').style.width = `${8 + 3 * Math.sin(t * 2)}%`;
+        bar.querySelector('.st').textContent = 'en attente' + '.'.repeat(1 + Math.floor(t * 3) % 3);
+        if (t > T.depuis) { const d = Math.round(lerp(1, 21, easeOut(seg(t, T.depuis + .1, T.sem + .3)))); jPlus.setText('J+' + d); jPlus.style.transform = `translate(540px,720px) rotateX(10deg) rotateY(${Math.sin(t * 2) * 14}deg) scale(${spring(t - T.depuis, 14, .5)})`; web.style.transform = `translate(780px,200px) scale(${spring(t - T.depuis - .2, 10, .6)})`; }
+        haha.forEach((h, i) => { const t0 = LAUGH + i * .15; on(h, t > t0); if (t > t0) h.style.transform = P([230, 840, 540][i], [900, 1080, 1290][i]) + ` rotate(${[-12, 10, -4][i]}deg) scale(${spring(t - t0, 18, .45)})`; });
+      } else haha.forEach(h => on(h, false)); }
+    // HUSS!
+    { let hc = null; SC.slice(1, 6).forEach(x => { if (t >= x && t < x + .45) hc = x; }); on(huss, !!hc); if (hc) { const d = t - hc; huss.style.transform = P(540, 300) + ` rotate(${-6 + d * 10}deg) scale(${spring(d, 20, .45) * (1 - easeIn(seg(d, .3, .45)))})`; huss.style.color = [C.lime, '#fff', C.blue, C.ink, C.lime][SC.indexOf(hc) - 1] || '#fff'; } }
+    fE(t); end(t);
+    overlays(t, bgc); caps(t);
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+  setupPreview(DUR, 'voix_notif.mp3');
+}
+
+window.buildAudio = async function (ctx) {
+  const s = SFX(ctx);
+  BounceMusic(ctx, DUR - .3, t => win(t, T.remb - .05, T.remb + .5) || win(t, SE - .4, SE + .3));
+  SC.slice(1, 6).forEach((x, i) => { s.whoosh(x + .05, .45, .45, i % 2 ? .5 : -.5); s.pop(x + .05, 500, .15); });
+  for (let x = T.vibre - .05; x < T.notif - .1; x += .12) s.tone(x, .08, 'square', 95, 90, .12, .004);
+  s.tone(T.notif + .1, .15, 'sine', 1200, 1500, .18); s.tone(T.notif + .25, .2, 'sine', 1600, 1700, .15);
+  for (let i = 0; i < 4; i++) { const t0 = T.mon + .05 + i * ((T.angles + .3 - T.mon) / 4); s.shutter(t0); s.pop(t0 + .05, 700 + i * 120, .15); }
+  s.impact(T.avant + .25, .6); s.stamp(T.env, .7);
+  s.tick(T.valide - .02, 1800, .25); s.ding(T.valide + .05, .2); s.tick(T.remb - .02, 1800, .25); s.stamp(T.remb, .9); s.cash(T.remb + .1, .2);
+  for (let i = 0; i < 6; i++) s.tick(SC[4] + .3 + i * ((T.ton - .75 - SC[4]) / 6), 2000, .15);
+  s.tone(T.ton, .15, 'sine', 1200, 1500, .18); s.impact(T.arr + .2, .8);
+  s.buzz(T.attend, .1); for (let x = T.depuis + .1; x < T.sem + .3; x += .07) s.tick(x, 1500 + (x - T.depuis) * 600, .07); s.impact(T.sem + .3, .5);
+  s.riser(SE - .5, SE + .25, .15); s.impact(SE + .25, .8); s.whoosh(SE + .3, .5, .3); s.pop(T.lien, 700, .3); s.ringout(T.lien + .3);
+};
+init();
+</script>
+</body></html>
