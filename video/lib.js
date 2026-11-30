@@ -257,7 +257,7 @@ function KEVIN(parent) {
 }
 
 // ---------- carte de fin commune (fond vert) : « LE FOURNISSEUR » + 14€ 3D + catégories + LIEN EN BIO ----------
-function EndCard(parent, t0, { tPill = t0 + .45, price = '14€', cats: catsTxt = 'LUXE · RUNNING · STREETWEAR · SNEAKERS', sub = '' } = {}) {
+function EndCard(parent, t0, { tPill = t0 + .45, price = '14€', cats: catsTxt = 'LUXE · RUNNING · STREETWEAR · SNEAKERS', sub = '', cta = 'LIEN EN BIO' } = {}) {
   const J = E(parent, 'perspective:1800px', '', 'full');
   const le = MW(J, 'LE FOURNISSEUR', `font:84px AB;color:${C.ink};letter-spacing:-.02em`);
   const ext = EXT(J, price, 400, 26, 110, C.ink, '#3E4A12', '#1C2208');
@@ -265,7 +265,7 @@ function EndCard(parent, t0, { tPill = t0 + .45, price = '14€', cats: catsTxt 
   const sh = E(J, `width:700px;height:90px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent)`, '', 'L');
   const cats = Tx(J, '', `font:500 30px JM;color:${C.ink};letter-spacing:.12em`);
   const rule = E(J, `height:3px;background:${C.ink}`, '', 'L');
-  const pill = E(J, `display:flex;align-items:center;gap:22px;background:${C.ink};border-radius:70px;padding:26px 50px 26px 40px;white-space:nowrap;width:max-content`, `<svg viewBox="0 0 40 40" width="48" height="48"><path d="M20 34 V8 M8 19 L20 7 L32 19" stroke="${C.lime}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font:62px AB;color:${C.lime};letter-spacing:-.01em">LIEN EN BIO</span>`, 'L');
+  const pill = E(J, `display:flex;align-items:center;gap:22px;background:${C.ink};border-radius:70px;padding:26px 50px 26px 40px;white-space:nowrap;width:max-content`, `<svg viewBox="0 0 40 40" width="48" height="48"><path d="M20 34 V8 M8 19 L20 7 L32 19" stroke="${C.lime}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font:62px AB;color:${C.lime};letter-spacing:-.01em">${cta}</span>`, 'L');
   const arr = pill.querySelector('svg');
   return t => {
     on(J, t >= t0 - .05); if (t < t0 - .05) return;

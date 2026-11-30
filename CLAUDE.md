@@ -27,7 +27,8 @@
   mix : `./mixv.sh <nom> voix_<nom>.mp3 <durée>`.
 - Prix du fournisseur : 19 € (fournisseur + groupe privé), mais NE PLUS l'annoncer dans les vidéos
   (ni voix, ni texte, ni carte de fin) : le prix se découvre sur le Discord via le lien en bio.
-  Carte de fin = appel à l'action « LIEN EN BIO » sans prix. Pas de musique (l'utilisateur l'ajoute). Livrer en 60 fps.
+  Phrase de fin (voix) : « Pour récupérer le fournisseur, c'est sur le Discord en bio. »
+  Carte de fin = « ? » + « DISCORD EN BIO » (EndCard cta), sans prix. Pas de musique (l'utilisateur l'ajoute). Livrer en 60 fps.
 
 ## Livraison (consigne de l'utilisateur)
 - Envoyer UN seul fichier par vidéo : la version `_final` (voix + bruitages). Ne pas envoyer `_voix_seule` ni de doublon.

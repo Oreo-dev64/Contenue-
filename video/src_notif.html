@@ -29,8 +29,8 @@ const WORDS = WORDS_JSON("notif");
 const GROUPS = makeGroups(WORDS);
 const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
 const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.0);
-const T = { vibre: wt('^vibre'), notif: wt('^Notif'), qc: wt('^QC'), mon: wt('^Mon$', 0, ''), angles: wt('^angles'), avant: wt('^avant'), env: wt("^l'envoi"), ca: wt('^Ça'), valide: wt('^valide'), pas: wt('^Pas$', 0, ''), remb: wt('^Rembours'), six: wt('^Six'), ton: wt('^Ton$', 0, ''), arr: wt('^arrivé'), pend: wt('^Pendant'), kev: wt('^Kevin'), attend: wt('^attend'), vint: wt('^Vinted'), depuis: wt('^Depuis'), trois: wt('^trois'), sem: wt('^semaines'), four: wt('^fournisseur', 1), lien: wt('^Lien') };
-const SE = T.four - .25, LAUGH = T.sem + .55;
+const T = { vibre: wt('^vibre'), notif: wt('^Notif'), qc: wt('^QC'), mon: wt('^Mon$', 0, ''), angles: wt('^angles'), avant: wt('^avant'), env: wt("^l'envoi"), ca: wt('^Ça'), valide: wt('^valide'), pas: wt('^Pas$', 0, ''), remb: wt('^Rembours'), six: wt('^Six'), ton: wt('^Ton$', 0, ''), arr: wt('^arrivé'), pend: wt('^Pendant'), kev: wt('^Kevin'), attend: wt('^attend'), vint: wt('^Vinted'), depuis: wt('^Depuis'), trois: wt('^trois'), sem: wt('^semaines'), four: wt('^fournisseur', 1), lien: wt('^Discord'), pour: wt('^Pour$', 0, '') };
+const SE = T.pour - .2, LAUGH = T.sem + .55;
 const SC = [0, T.notif - .05, T.mon - .1, T.ca - .1, T.six - .1, T.pend - .1, SE];
 const BG = [[0, C.ink], [SC[2] + .25, C.blue], [SC[3], C.cream], [SC[4] + .25, C.lime], [SC[5], '#26272D'], [SE + .25, C.lime]];
 const HITS = [[T.vibre, 14], [T.notif, 10], [T.valide, 10], [T.remb, 16], [T.arr, 18], [T.sem, 12], [SE + .25, 16]];
@@ -77,7 +77,7 @@ async function init() {
   // ----- HUSS ! -----
   const huss = Tx(stage, 'HUSS!', `font:150px AB;color:#fff;-webkit-text-stroke:14px ${C.ink};paint-order:stroke fill;letter-spacing:-.02em`);
   const fE = Flood(world, C.lime, 540, 900, SE, SE + .25);
-  const end = EndCard(world, SE + .25, { tPill: T.lien, price: '?', sub: 'FOURNISSEUR + GROUPE PRIVÉ', cats: 'SNEAKERS · RUNNING · STREETWEAR · LUXE' });
+  const end = EndCard(world, SE + .25, { tPill: T.lien, price: '?', sub: 'FOURNISSEUR + GROUPE PRIVÉ', cats: 'SNEAKERS · RUNNING · STREETWEAR · LUXE', cta: 'DISCORD EN BIO' });
   const overlays = Overlays(stage, { scenes: SCENES, label: 'RESELL MASTER' });
   const caps = Captions(stage, GROUPS, { hideAfter: T.lien - .1, y: 1560 });
   const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };

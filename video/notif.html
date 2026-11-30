@@ -279,7 +279,7 @@ function KEVIN(parent) {
 }
 
 // ---------- carte de fin commune (fond vert) : « LE FOURNISSEUR » + 14€ 3D + catégories + LIEN EN BIO ----------
-function EndCard(parent, t0, { tPill = t0 + .45, price = '14€', cats: catsTxt = 'LUXE · RUNNING · STREETWEAR · SNEAKERS', sub = '' } = {}) {
+function EndCard(parent, t0, { tPill = t0 + .45, price = '14€', cats: catsTxt = 'LUXE · RUNNING · STREETWEAR · SNEAKERS', sub = '', cta = 'LIEN EN BIO' } = {}) {
   const J = E(parent, 'perspective:1800px', '', 'full');
   const le = MW(J, 'LE FOURNISSEUR', `font:84px AB;color:${C.ink};letter-spacing:-.02em`);
   const ext = EXT(J, price, 400, 26, 110, C.ink, '#3E4A12', '#1C2208');
@@ -287,7 +287,7 @@ function EndCard(parent, t0, { tPill = t0 + .45, price = '14€', cats: catsTxt 
   const sh = E(J, `width:700px;height:90px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent)`, '', 'L');
   const cats = Tx(J, '', `font:500 30px JM;color:${C.ink};letter-spacing:.12em`);
   const rule = E(J, `height:3px;background:${C.ink}`, '', 'L');
-  const pill = E(J, `display:flex;align-items:center;gap:22px;background:${C.ink};border-radius:70px;padding:26px 50px 26px 40px;white-space:nowrap;width:max-content`, `<svg viewBox="0 0 40 40" width="48" height="48"><path d="M20 34 V8 M8 19 L20 7 L32 19" stroke="${C.lime}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font:62px AB;color:${C.lime};letter-spacing:-.01em">LIEN EN BIO</span>`, 'L');
+  const pill = E(J, `display:flex;align-items:center;gap:22px;background:${C.ink};border-radius:70px;padding:26px 50px 26px 40px;white-space:nowrap;width:max-content`, `<svg viewBox="0 0 40 40" width="48" height="48"><path d="M20 34 V8 M8 19 L20 7 L32 19" stroke="${C.lime}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font:62px AB;color:${C.lime};letter-spacing:-.01em">${cta}</span>`, 'L');
   const arr = pill.querySelector('svg');
   return t => {
     on(J, t >= t0 - .05); if (t < t0 - .05) return;
@@ -344,12 +344,12 @@ function BounceMusic(ctx, END, silent = () => false, { bpm = 144, gain = .5 } = 
    Téléphone qui vibre → notif « Photos QC prêtes » → photos sous tous les angles → VALIDER / REMBOURSÉ →
    6 jours (calendrier) → « Ton colis est arrivé » → Kevin attend depuis 3 semaines (gris, J+21) → « ? » + LIEN EN BIO.
    « HUSS! » + whoosh à chaque changement de scène, musique originale bounce 144 BPM. */
-const WORDS = [["Tu",0,0.163],["sais",0.181,0.343],["pourquoi",0.361,0.644],["je",0.676,0.838],["souris",0.856,1.139],["quand",1.171,1.333],["mon",1.351,1.514],["téléphone",1.532,1.935],["vibre",1.98,2.142],["?",2.142,2.16],["Notif",2.517,2.968],[":",2.968,3.019],["Photos",3.294,3.67],["QC",3.711,3.927],["prêtes.",3.951,4.327],["Mon",4.98,5.159],["fournisseur",5.179,5.624],["m'envoie",5.674,5.853],["l'article",5.873,6.185],["sous",6.22,6.399],["tous",6.419,6.599],["les",6.695,6.874],["angles...",6.894,7.228],["avant",7.606,7.904],["même",7.937,8.108],["l'envoi.",8.127,8.425],["Ça",8.776,8.885],["me",8.897,9.006],["va",9.018,9.127],["?",9.127,9.139],["Je",9.476,9.647],["valide.",9.666,9.964],["Pas",10.263,10.391],["bon",10.405,10.533],["?",10.533,10.547],["Remboursé.",10.815,11.285],["Six",11.801,11.969],["jours",11.988,12.156],["plus",12.175,12.343],["tard",12.361,12.529],[":",12.529,12.548],["Ton",12.935,13.064],["colis",13.079,13.304],["est",13.329,13.459],["arrivé.",13.473,13.795],["Pendant",14.269,14.637],["ce",14.678,14.89],["temps,",14.914,15.125],["Kevin...",15.239,15.775],["attend",16.182,16.5],["toujours",16.566,16.884],["son",16.919,17.115],["colis",17.137,17.477],["Vinted.",17.515,17.855],["Depuis",18.277,18.731],["trois",18.781,19.042],["semaines.",19.071,19.718],["Le",20.391,20.578],["fournisseur",20.599,21.064],["?",21.064,21.115],["Lien",21.364,21.616],["en",21.644,21.896],["bio.",21.924,22.176]];
+const WORDS = [["Tu",0,0.163],["sais",0.181,0.343],["pourquoi",0.361,0.644],["je",0.676,0.838],["souris",0.856,1.139],["quand",1.171,1.333],["mon",1.351,1.514],["téléphone",1.532,1.935],["vibre",1.98,2.142],["?",2.142,2.16],["Notif",2.517,2.968],[":",2.968,3.019],["Photos",3.294,3.67],["QC",3.711,3.927],["prêtes.",3.951,4.327],["Mon",4.98,5.159],["fournisseur",5.179,5.624],["m'envoie",5.674,5.853],["l'article",5.873,6.185],["sous",6.22,6.399],["tous",6.419,6.599],["les",6.695,6.874],["angles...",6.894,7.228],["avant",7.606,7.904],["même",7.937,8.108],["l'envoi.",8.127,8.425],["Ça",8.776,8.885],["me",8.897,9.006],["va",9.018,9.127],["?",9.127,9.139],["Je",9.476,9.647],["valide.",9.666,9.964],["Pas",10.263,10.391],["bon",10.405,10.533],["?",10.533,10.547],["Remboursé.",10.815,11.285],["Six",11.801,11.969],["jours",11.988,12.156],["plus",12.175,12.343],["tard",12.361,12.529],[":",12.529,12.548],["Ton",12.935,13.064],["colis",13.079,13.304],["est",13.329,13.459],["arrivé.",13.473,13.795],["Pendant",14.269,14.637],["ce",14.678,14.89],["temps,",14.914,15.125],["Kevin...",15.239,15.775],["attend",16.182,16.5],["toujours",16.566,16.884],["son",16.919,17.115],["colis",17.137,17.477],["Vinted.",17.515,17.855],["Depuis",18.277,18.731],["trois",18.781,19.042],["semaines.",19.071,19.718],["Pour",20.505000000000003,20.701],["récupérer",20.723000000000003,21.356],["le",21.427000000000003,21.623],["fournisseur,",21.645000000000003,22.133000000000003],["c'est",22.187,22.384],["sur",22.406000000000002,22.602],["le",22.624000000000002,22.82],["Discord",22.842000000000002,23.184],["en",23.222,23.419],["bio.",23.441000000000003,23.637]];
 const GROUPS = makeGroups(WORDS);
 const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
 const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.0);
-const T = { vibre: wt('^vibre'), notif: wt('^Notif'), qc: wt('^QC'), mon: wt('^Mon$', 0, ''), angles: wt('^angles'), avant: wt('^avant'), env: wt("^l'envoi"), ca: wt('^Ça'), valide: wt('^valide'), pas: wt('^Pas$', 0, ''), remb: wt('^Rembours'), six: wt('^Six'), ton: wt('^Ton$', 0, ''), arr: wt('^arrivé'), pend: wt('^Pendant'), kev: wt('^Kevin'), attend: wt('^attend'), vint: wt('^Vinted'), depuis: wt('^Depuis'), trois: wt('^trois'), sem: wt('^semaines'), four: wt('^fournisseur', 1), lien: wt('^Lien') };
-const SE = T.four - .25, LAUGH = T.sem + .55;
+const T = { vibre: wt('^vibre'), notif: wt('^Notif'), qc: wt('^QC'), mon: wt('^Mon$', 0, ''), angles: wt('^angles'), avant: wt('^avant'), env: wt("^l'envoi"), ca: wt('^Ça'), valide: wt('^valide'), pas: wt('^Pas$', 0, ''), remb: wt('^Rembours'), six: wt('^Six'), ton: wt('^Ton$', 0, ''), arr: wt('^arrivé'), pend: wt('^Pendant'), kev: wt('^Kevin'), attend: wt('^attend'), vint: wt('^Vinted'), depuis: wt('^Depuis'), trois: wt('^trois'), sem: wt('^semaines'), four: wt('^fournisseur', 1), lien: wt('^Discord'), pour: wt('^Pour$', 0, '') };
+const SE = T.pour - .2, LAUGH = T.sem + .55;
 const SC = [0, T.notif - .05, T.mon - .1, T.ca - .1, T.six - .1, T.pend - .1, SE];
 const BG = [[0, C.ink], [SC[2] + .25, C.blue], [SC[3], C.cream], [SC[4] + .25, C.lime], [SC[5], '#26272D'], [SE + .25, C.lime]];
 const HITS = [[T.vibre, 14], [T.notif, 10], [T.valide, 10], [T.remb, 16], [T.arr, 18], [T.sem, 12], [SE + .25, 16]];
@@ -396,7 +396,7 @@ async function init() {
   // ----- HUSS ! -----
   const huss = Tx(stage, 'HUSS!', `font:150px AB;color:#fff;-webkit-text-stroke:14px ${C.ink};paint-order:stroke fill;letter-spacing:-.02em`);
   const fE = Flood(world, C.lime, 540, 900, SE, SE + .25);
-  const end = EndCard(world, SE + .25, { tPill: T.lien, price: '?', sub: 'FOURNISSEUR + GROUPE PRIVÉ', cats: 'SNEAKERS · RUNNING · STREETWEAR · LUXE' });
+  const end = EndCard(world, SE + .25, { tPill: T.lien, price: '?', sub: 'FOURNISSEUR + GROUPE PRIVÉ', cats: 'SNEAKERS · RUNNING · STREETWEAR · LUXE', cta: 'DISCORD EN BIO' });
   const overlays = Overlays(stage, { scenes: SCENES, label: 'RESELL MASTER' });
   const caps = Captions(stage, GROUPS, { hideAfter: T.lien - .1, y: 1560 });
   const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };
