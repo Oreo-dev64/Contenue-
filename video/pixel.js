@@ -2,6 +2,7 @@
    Ciel étoilé, sol en grille néon, faisceaux, texte machine à écrire, perso pixel, cartes photo,
    quiz VRAI / FAUX 1:1, score, chrono, sunburst, bouton néon « LIEN EN BIO », musique chiptune originale.
    Inliné par build.mjs ; nécessite lib.js. Polices : PX (Press Start 2P), SK (Silkscreen). */
+const pxs = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // la police pixel n'a pas les capitales accentuées
 const PC = { night: '#0A1233', night2: '#18286A', neon: '#3D6BFF', yellow: '#FFD23F', green: '#2BD96B', red: '#FF3B5C', pink: '#FF4FA3', violet: '#7B4DFF', white: '#F4F4F8' };
 
 // ---------- décor ----------
@@ -46,7 +47,7 @@ function PixelBG(stage, { seed = 3 } = {}) {
 // {mot} = couleur d'accent ; renvoie el avec el.type(t, t0, cps, color)
 function PType(parent, txt, { size = 56, color = PC.white, accent = PC.green, font = 'PX', ls = .08, shadow = true } = {}) {
   const el = E(parent, `font:${size}px ${font};color:${color};letter-spacing:${ls}em;white-space:nowrap;line-height:1.3;${shadow ? 'text-shadow:0 6px 0 rgba(0,0,0,.55)' : ''};text-align:center`, '', 'T');
-  const chars = []; let acc = false;
+  const chars = []; let acc = false; if (font === 'PX') txt = pxs(txt);
   for (const ch of txt) { if (ch === '{') { acc = true; continue; } if (ch === '}') { acc = false; continue; } if (ch === '|') { el.appendChild(document.createElement('br')); chars.push(null); continue; } const s = document.createElement('span'); s.textContent = ch; if (acc) s.style.color = accent; el.appendChild(s); chars.push(s); }
   const cur = document.createElement('span'); cur.style.cssText = `display:inline-block;width:.8em;height:1em;background:${color};vertical-align:-.12em;margin-left:.05em`; el.appendChild(cur);
   el.n = chars.filter(Boolean).length;
@@ -112,7 +113,7 @@ function PixelGuy(parent, { scale = 10, skin = '#F1C27D', skinD = '#D9A066', hai
 }
 
 // ---------- étiquettes pixel ----------
-const PTag = (parent, txt, bg = PC.yellow, fg = '#0A0A12', size = 30, font = 'PX') => E(parent, `font:${size}px ${font};color:${fg};background:${bg};padding:${size * .45}px ${size * .6}px ${size * .3}px;letter-spacing:.06em;box-shadow:0 0 0 4px #05060C,0 8px 0 4px rgba(0,0,0,.45);white-space:nowrap;width:max-content;line-height:1`, txt, 'L');
+const PTag = (parent, txt, bg = PC.yellow, fg = '#0A0A12', size = 30, font = 'PX') => E(parent, `font:${size}px ${font};color:${fg};background:${bg};padding:${size * .45}px ${size * .6}px ${size * .3}px;letter-spacing:.06em;box-shadow:0 0 0 4px #05060C,0 8px 0 4px rgba(0,0,0,.45);white-space:nowrap;width:max-content;line-height:1`, font === 'PX' ? pxs(txt) : txt, 'L');
 
 // ---------- carte photo (cadre blanc) ----------
 // img = data URI ; crop = [ox, oy, ow, oh, iw, ih] optionnel ; w,h = taille intérieure
@@ -123,7 +124,7 @@ function PCard(parent, img, { w = 420, h = 520, crop = null, tag = null, tagBg =
   c.ph = ph;
   c.tag = tag ? PTag(c, tag, tagBg, tagFg, 24) : null;
   if (c.tag) c.tag.style.transform = `translate(${(w + 36) / 2}px,-14px) translate(-50%,-50%)`;
-  c.cap = cap ? E(c, `position:absolute;left:0;right:0;top:${h + 56}px;text-align:center;font:24px PX;color:${capColor};letter-spacing:.06em;text-shadow:0 4px 0 #000;white-space:nowrap`, cap) : null;
+  c.cap = cap ? E(c, `position:absolute;left:0;right:0;top:${h + 56}px;text-align:center;font:24px PX;color:${capColor};letter-spacing:.06em;text-shadow:0 4px 0 #000;white-space:nowrap`, pxs(cap)) : null;
   // cadre de verdict : coins + tampon
   c.mark = E(c, `position:absolute;inset:-6px;pointer-events:none`, '');
   const corner = (css) => E(c.mark, `position:absolute;width:56px;height:56px;${css}`);
@@ -180,7 +181,7 @@ function PBurst(parent, { c1 = 'rgba(214,196,150,.42)', c2 = 'rgba(20,28,70,.0)'
 
 // ---------- bouton néon + flèches ----------
 function PButton(parent, txt = 'LIEN EN BIO', { color = PC.violet, size = 60 } = {}) {
-  const el = E(parent, `font:${size}px PX;color:#fff;background:linear-gradient(180deg,#9C7BFF,${color});padding:${size * .55}px ${size * .7}px ${size * .4}px;border-radius:26px;border:5px solid #CDB9FF;box-shadow:0 0 0 5px #05060C,0 0 40px 10px rgba(123,77,255,.65),0 10px 0 5px #2B1470;letter-spacing:.06em;white-space:nowrap;width:max-content`, txt, 'L');
+  const el = E(parent, `font:${size}px PX;color:#fff;background:linear-gradient(180deg,#9C7BFF,${color});padding:${size * .55}px ${size * .7}px ${size * .4}px;border-radius:26px;border:5px solid #CDB9FF;box-shadow:0 0 0 5px #05060C,0 0 40px 10px rgba(123,77,255,.65),0 10px 0 5px #2B1470;letter-spacing:.06em;white-space:nowrap;width:max-content`, pxs(txt), 'L');
   const arr = E(parent, `display:flex;gap:30px;width:max-content`, [0, 1, 2].map(() => `<svg viewBox="0 0 8 7" width="44" height="38" shape-rendering="crispEdges"><path d="M4 0h0v0L8 7H0z" fill="${PC.yellow}"/></svg>`).join(''), 'L');
   el.set = (t, t0, x = 540, y = 1000, arrows = true) => { const v = t >= t0; on(el, v); on(arr, v && arrows); if (!v) return; const k = spring(t - t0, 14, .5), pulse = 1 + .03 * Math.sin(t * 8); el.style.transform = P(x, y) + ` scale(${k * pulse})`; arr.style.transform = P(x, y - 130 + Math.round(Math.sin(t * 8) * 2) * 4) + ` scale(${k})`; };
   return el;
@@ -228,4 +229,20 @@ function PixelMusic(ctx, END, silent = () => false, { bpm = 128, gain = .4 } = {
     tone(t, s16 * .9, 'triangle', ch[0] / 2, .28);
     if (bar >= 1) tone(t, s16 * .7, 'square', ch[i % 3] * (i % 8 < 4 ? 2 : 4), .035);
   }
+}
+
+// ---------- icônes pixel (grilles) ----------
+const PX_ICONS = {
+  globe: { p: { k: '#05060C', b: '#2F6BFF', g: '#2BD96B', w: '#9FC0FF' }, r: ['....kkkk....', '..kkbbbbkk..', '.kbbggbbbwk.', '.kbgggbbbbk.', 'kbbggggbbggk', 'kbbbggbbgggk', 'kbbbbbbbggbk', 'kbggbbbbbbbk', '.kbgggbbbbk.', '.kbbggbbbbk.', '..kkbbbbkk..', '....kkkk....'] },
+  plane: { p: { k: '#05060C', w: '#F4F4F8', g: '#9AA3B8', r: '#FF3B5C' }, r: ['.....kk.....', '.....kwk....', '.....kwwk...', 'kk...kwwk...', 'kwk.kkwwkkkk', 'kwwkwwwwwwwk', 'kgwwwwwwwwrk', 'kkkkkwwwkkkk', '....kwwk....', '....kwk.....', '....kk......', '............'] },
+  house: { p: { k: '#05060C', r: '#FF3B5C', y: '#FFD23F', d: '#7A4E2D', b: '#9FC0FF' }, r: ['.....kk.....', '....krrk....', '...krrrrk...', '..krrrrrrk..', '.krrrrrrrrk.', 'kkkkkkkkkkkk', '.kyyyyyyyyk.', '.kybbyyddyk.', '.kybbyyddyk.', '.kyyyyyddyk.', '.kyyyyyddyk.', '.kkkkkkkkkk.'] },
+  box: { p: { k: '#05060C', o: '#C8955A', d: '#A57540', t: '#F0DCA8' }, r: ['kkkkkkkkkkkk', 'kooootttoook', 'kooootttoook', 'kddddtttdddk', 'kooooooooook', 'kooooooooook', 'kooooooooook', 'kooooooooook', 'kooooooooook', 'kddddddddddk', 'kkkkkkkkkkkk'] },
+  lock: { p: { k: '#05060C', y: '#FFD23F', o: '#C9981A', g: '#BFC6D8' }, r: ['...kkkkkk...', '..kggggggk..', '.kgk....kgk.', '.kgk....kgk.', '.kgk....kgk.', 'kkkkkkkkkkkk', 'kyyyyyyyyyyk', 'kyyyykkyyyyk', 'kyyyykkyyyyk', 'kyyyyykyyyyk', 'kooooooooook', 'kkkkkkkkkkkk'] },
+};
+function PIcon(parent, name, scale = 12) {
+  const ic = PX_ICONS[name], rows = ic.r.map(r => r.padEnd(12, '.').slice(0, 12)), cv = document.createElement('canvas');
+  cv.width = 12; cv.height = rows.length; const g = cv.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ic.p[ch]) { g.fillStyle = ic.p[ch]; g.fillRect(x, y, 1, 1); } }));
+  cv.style.cssText = `width:${12 * scale}px;height:${rows.length * scale}px;image-rendering:pixelated;display:block`;
+  const el = E(parent, '', '', 'L'); el.appendChild(cv); return el;
 }

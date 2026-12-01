@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Comment je les touche</title>
+<style>
+@font-face{font-family:'PX';src:url(fonts/pixel.woff2) format('woff2')}
+@font-face{font-family:'SK';src:url(fonts/silk.woff2) format('woff2')}
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body><div id="stage"></div>
+<script src="lib.js"></script>
+<script src="pixel.js"></script>
+<script>
+/* VIDÉO 25 — « COMMENT JE LES TOUCHE À CE PRIX ? » (format A arcade pixel, Phenom Élite 30 € / 130 € Vinted)
+   voix : voix_prix.mp3. Aucun prix du fournisseur ; fin « Pour récupérer le fournisseur, c'est sur le Discord en bio ». */
+const IMG = "assets/vinted_phenom.png", IW = 1170, IH = 2532;
+const WORDS = WORDS_JSON("prix");
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.2);
+const T = { phen: wt('^Phenom'), t30: wt('^trente', 0), je: wt("^Je$", 0, ''), expl: wt("^t'explique"), four: wt('^fournis$'), etr: wt("^l'étranger"), dir: wt('^Directement'), vente: wt('^vente'), lot: wt('^lot'), labas: wt('^Là-bas'), chez: wt('^chez', 1), sur: wt('^Sur$', 0, ''), c130: wt('^cent'), moi: wt('^Moi'), r30: wt('^trente', 2), mes: wt('^Mes'), fq: wt('^fournisseurs'), ils: wt('^Ils'), groupe: wt('^groupe'), pour: wt('^Pour'), disc: wt('^Discord') };
+const SC = [0, T.je - .1, T.four - .25, T.labas - .1, T.sur - .1, T.moi - .1, T.mes - .1, T.ils - .1, T.pour - .1];
+window.__T = T;
+
+async function init() {
+  await document.fonts.load('40px PX'); await document.fonts.load('40px SK'); await document.fonts.ready;
+  const stage = document.getElementById('stage');
+  const bg = PixelBG(stage, { seed: 25 });
+  const burst = PBurst(stage);
+  const L = E(stage, '', '', 'full');
+  // titres (machine à écrire)
+  const TT = {
+    a: PType(L, 'COMMENT JE LES TOUCHE|À CE {PRIX} ? 👀'.replace(' 👀', ''), { size: 40, accent: PC.yellow }),
+    b: PType(L, "JE T'EXPLIQUE", { size: 54 }),
+    c: PType(L, 'JE ME FOURNIS', { size: 46 }),
+    d: PType(L, 'LÀ-BAS, CES PIÈCES|N\'ONT PAS LE MÊME {PRIX}', { size: 34, accent: PC.yellow }),
+    e: PType(L, 'CHEZ EUX', { size: 56, accent: PC.red }),
+    f: PType(L, 'CHEZ {NOUS}', { size: 56, accent: PC.yellow }),
+    g: PType(L, 'MES FOURNISSEURS', { size: 42 }),
+    h: PType(L, 'ILS SONT DANS', { size: 46 }),
+    i: PType(L, 'POUR RÉCUPÉRER|LE {FOURNISSEUR}', { size: 40, accent: PC.yellow }),
+  };
+  const titleOf = [[TT.a], [TT.b], [TT.c], [TT.d], [TT.e], [TT.f], [TT.g], [TT.h], [TT.i]];
+  // scène 0
+  const card0 = PCard(L, IMG, { w: 400, h: 520, crop: [35, 540, 550, 925, IW, IH], tag: 'PHENOM ÉLITE', tagBg: '#fff' });
+  const p30 = PTag(L, '30€', PC.yellow, '#0A0A12', 76);
+  // scène 2 : globe → avion → maison
+  const globe = PIcon(L, 'globe', 14), house = PIcon(L, 'house', 14), plane = PIcon(L, 'plane', 9);
+  const dash = E(L, `width:440px;height:0;border-top:8px dashed #9FC0FF`, '', 'L');
+  const tagEtr = PTag(L, "À L'ÉTRANGER", PC.yellow, '#0A0A12', 40);
+  const tagLot = PTag(L, 'VENTE EN LOT', PC.green, '#0A0A12', 40);
+  const boxes = [0, 1, 2].map(() => PIcon(L, 'box', 10));
+  // scène 3 : barres de prix
+  const bar = (lab, col) => { const w = E(L, `display:flex;flex-direction:column;gap:16px;width:max-content`, `<div style="font:30px PX;color:#fff;letter-spacing:.08em;text-shadow:0 4px 0 #000">${lab}</div>`, 'L'); const row = E(w, `display:flex;gap:8px;padding:10px;background:rgba(5,8,30,.8);box-shadow:0 0 0 4px #05060C,0 0 0 8px #2A3366`); w.seg = Array.from({ length: 12 }, () => E(row, `width:52px;height:56px;background:#1B2250`)); w.col = col; return w; };
+  const barA = bar('● LÀ-BAS', PC.red), barB = bar('● CHEZ NOUS', PC.green);
+  // scènes 4-5 : chez eux / chez nous
+  const cardE = PCard(L, IMG, { w: 400, h: 520, crop: [35, 540, 550, 925, IW, IH], tag: 'SUR VINTED', tagBg: '#fff' });
+  cardE.ph.style.filter = 'grayscale(.85) brightness(.8)';
+  const priceE = E(L, '', '', 'L'); Crop(priceE, IMG, IW, IH, 51, 1718, 1063, 300, 470, 'position:relative;border-radius:10px;box-shadow:0 0 0 5px #05060C');
+  const p130 = PTag(L, '130 €', PC.red, '#fff', 70);
+  const cardN = PCard(L, IMG, { w: 420, h: 540, crop: [35, 540, 550, 925, IW, IH], tag: 'PHENOM ÉLITE', tagBg: PC.yellow });
+  cardN.style.boxShadow = `0 0 0 5px #05060C,0 0 60px 16px rgba(255,210,63,.55)`;
+  const r30 = PTag(L, '30 €', PC.green, '#0A0A12', 76);
+  // scènes 6-8
+  const lock = PIcon(L, 'lock', 22);
+  const tagGrp = PTag(L, '🔒 MON GROUPE PRIVÉ'.replace('🔒 ', ''), PC.violet, '#fff', 44);
+  const lockS = PIcon(tagGrp, 'lock', 3); lockS.style.cssText = 'position:relative;display:inline-block;vertical-align:-4px;margin-right:16px'; tagGrp.prepend(lockS);
+  const btn = PButton(L, 'DISCORD EN BIO', { size: 54 });
+  const guy = PixelGuy(stage, { scale: 10 });
+  const flash = E(stage, 'background:#fff', '', 'full');
+  const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };
+
+  window.seek = function (TT0) {
+    const t = clamp(TT0, 0, DUR - 1e-4), s = sc(t), t0 = SC[s];
+    bg(t);
+    titleOf.forEach((arr, k) => arr.forEach(e => on(e, k === s)));
+    const T1 = titleOf[s][0]; T1.type(t, t0 + .05, 30); T1.style.transform = P(540, s === 1 ? 760 : 300);
+    // scène 0
+    on(card0, s === 0); on(p30, s === 0 && t > T.t30);
+    if (s === 0) { const k = spring(t - .2, 12, .6); card0.style.transform = P(lerp(-300, 470, k), 860) + ` rotate(${-5 + (1 - k) * -20}deg)`; if (t > T.t30) p30.style.transform = P(700, 1150) + ` rotate(-10deg) scale(${lerp(2.6, 1, spring(t - T.t30, 18, .45))})`; }
+    // scène 2
+    { const v = s === 2; [globe, house, dash, plane, tagEtr].forEach(e => on(e, v)); on(tagLot, v && t > T.vente); boxes.forEach(b => on(b, v && t > T.lot - .1));
+      if (v) { const k = spring(t - t0, 14, .6); tagEtr.style.transform = P(540, 410) + ` scale(${spring(t - T.etr + .1, 16, .5)})`; globe.style.transform = P(250, 760) + ` scale(${k})`; house.style.transform = P(830, 760) + ` scale(${spring(t - t0 - .15, 14, .6)})`;
+        dash.style.transform = P(540, 760); dash.style.width = 440 * easeOut(seg(t, t0 + .2, t0 + .8)) + 'px';
+        const u = (seg(t, T.etr, T.dir + .6)); plane.style.transform = P(lerp(330, 750, ease(u)), 690 - Math.sin(u * Math.PI) * 50) + ` rotate(${Math.round(Math.sin(t * 8)) * 3}deg)`;
+        if (t > T.vente) tagLot.style.transform = P(540, 990) + ` rotate(-3deg) scale(${spring(t - T.vente, 16, .5)})`;
+        boxes.forEach((b, i) => { const kk = spring(t - T.lot + .1 - i * .1, 14, .5); b.style.transform = P(380 + i * 160, lerp(900, 1200, kk)) + ` rotate(${(1 - kk) * 30}deg)`; on(b, v && t > T.lot - .1 + i * .1); }); } }
+    // scène 3
+    { const v = s === 3; on(barA, v); on(barB, v);
+      if (v) { barA.style.transform = P(540, 720) + ` scale(${spring(t - t0, 14, .6)})`; barB.style.transform = P(540, 980) + ` scale(${spring(t - t0 - .15, 14, .6)})`;
+        const fill = (b, n, ta) => b.seg.forEach((e, i) => e.style.background = (t > ta + i * .07 && i < n) ? b.col : '#1B2250');
+        fill(barA, 2, T.labas + .5); fill(barB, 11, T.chez - .3); } }
+    // scène 4 : chez eux
+    { const v = s === 4; on(cardE, v); on(priceE, v); on(p130, v && t > T.c130);
+      if (v) { const k = spring(t - t0, 12, .6); cardE.style.transform = P(lerp(1400, 540, k), 720) + ` rotate(${3 + (1 - k) * 20}deg)`; priceE.style.transform = P(540, 1130) + ` scale(${spring(t - T.sur - .3, 14, .6)})`; if (t > T.c130) p130.style.transform = P(810, 930) + ` rotate(8deg) scale(${lerp(2.6, 1, spring(t - T.c130, 18, .45))})`; } }
+    // scène 5 : chez nous
+    burst.set(t, SC[5], SC[6], 540, 860);
+    { const v = s === 5; on(cardN, v); on(r30, v && t > T.r30);
+      if (v) { const k = spring(t - t0, 10, .55); cardN.style.transform = P(540, 860) + ` scale(${lerp(.3, 1, k)}) rotate(${(1 - k) * -180}deg)`; if (t > T.r30) r30.style.transform = P(820, 1110) + ` rotate(-8deg) scale(${lerp(2.6, 1, spring(t - T.r30, 18, .45))})`; } }
+    // scènes 6-7
+    { const v = s === 6 || s === 7; on(lock, v); on(tagGrp, s === 7);
+      if (v) { const sh = win(t, T.fq + .3, T.ils) ? Math.round(Math.sin(t * 60)) * 8 : 0; lock.style.transform = P(540 + sh, s === 7 ? 1050 : 820) + ` scale(${spring(t - SC[6], 14, .5) * (s === 7 ? .7 : 1)})`;
+        if (s === 7) tagGrp.style.transform = P(540, 430) + ` rotate(-2deg) scale(${spring(t - T.groupe + .1, 16, .5)})`; } }
+    btn.set(t, s === 8 ? T.disc - .15 : 1e9, 540, 760);
+    // perso
+    const pose = s === 0 ? { armL: t > T.t30 ? 'point' : 'down', mouth: t > T.t30 ? 'smile' : '' } : s === 1 ? { mouth: 'o', bubble: '!', tb: t0 } : s === 2 ? { armR: 'point', bubble: t > T.lot ? '' : '' } : s === 3 ? { armL: 'point' } : s === 4 ? { mouth: 'o', bubble: t > T.c130 ? '?' : '', tb: T.c130 } : s === 5 ? { armL: 'up', armR: 'up', mouth: 'smile', jump: Math.abs(Math.sin((t - t0) * 7)) * 30 } : s === 6 ? { bubble: '?', tb: t0 + .3 } : s === 7 ? { armR: 'point', mouth: 'smile' } : { armR: 'up', mouth: 'smile' };
+    guy.pose(t, { x: 540, y: 1645, ...pose });
+    const fd = t - t0; on(flash, s > 0 && fd < .12); flash.style.opacity = .35 * (1 - fd / .12);
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+}
+window.buildAudio = async function (ctx) {
+  const s = PixelSFX(ctx);
+  PixelMusic(ctx, DUR - .3, t => win(t, T.ils - .05, T.pour - .1) && false);
+  const TXT = ['COMMENT JE LES TOUCHE À CE PRIX ?', "JE T'EXPLIQUE", 'JE ME FOURNIS', "LÀ-BAS, CES PIÈCES N'ONT PAS LE MÊME PRIX", 'CHEZ EUX', 'CHEZ NOUS', 'MES FOURNISSEURS', 'ILS SONT DANS', 'POUR RÉCUPÉRER LE FOURNISSEUR'];
+  SC.forEach((x, i) => { if (i) s.whoosh(x + .02, .2); s.type(x + .05, TXT[i].replace(/ /g, '').length, 30, .035); });
+  s.select(T.phen); s.coin(T.t30);
+  s.select(T.etr); s.power(T.dir); s.select(T.vente); [0, 1, 2].forEach(i => s.beep(T.lot + i * .1, 300 - i * 40, .12));
+  for (let i = 0; i < 2; i++) s.beep(T.labas + .5 + i * .07, 600, .06); for (let i = 0; i < 11; i++) s.beep(T.chez - .3 + i * .07, 500 + i * 40, .06);
+  s.bad(T.c130); s.good(T.r30); s.coin(T.r30 + .3);
+  s.beep(T.fq + .3, 200, .12); s.select(T.groupe);
+  s.jingle(T.disc - .15);
+};
+init();
+</script>
+</body></html>
