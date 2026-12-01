@@ -36,6 +36,9 @@ Prioritaire sur les styles ci-dessus pour les prochaines vidéos TikTok, sauf de
   « 1:1 », ✗) avec légende sous chaque photo, score en haut (0/N, « +1 ») → « Alors… t'en avais combien ? ?/N,
   écris ton score en commentaire » → « il se revend … » → « mon groupe privé » + « LIEN EN BIO » / « écris-moi EN DM ».
 - Ne jamais affirmer qu'un article du fournisseur est authentique.
+- Pas de musique de fond dans ce format : bruitages seuls (voix + SFX).
+- Format A, explication validée : « Mon fournisseur bosse avec des magasins. Il récupère leurs déstockages,
+  en gros lots. Du coup, il touche les pièces à prix cassé. » (pas de « du vrai »).
 
 ## Production
 - Moteur commun : `video/lib.js` ; une page par vidéo `video/src_<nom>.html`.

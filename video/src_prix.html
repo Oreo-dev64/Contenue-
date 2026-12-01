@@ -22,8 +22,8 @@ const IMG = "assets/vinted_phenom.png", IW = 1170, IH = 2532;
 const WORDS = WORDS_JSON("prix");
 const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
 const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.2);
-const T = { phen: wt('^Phenom'), t30: wt('^trente', 0), je: wt("^Je$", 0, ''), expl: wt("^t'explique"), four: wt('^fournis$'), etr: wt("^l'étranger"), dir: wt('^Directement'), vente: wt('^vente'), lot: wt('^lot'), labas: wt('^Là-bas'), chez: wt('^chez', 1), sur: wt('^Sur$', 0, ''), c130: wt('^cent'), moi: wt('^Moi'), r30: wt('^trente', 2), mes: wt('^Mes'), fq: wt('^fournisseurs'), ils: wt('^Ils'), groupe: wt('^groupe'), pour: wt('^Pour'), disc: wt('^Discord') };
-const SC = [0, T.je - .1, T.four - .25, T.labas - .1, T.sur - .1, T.moi - .1, T.mes - .1, T.ils - .1, T.pour - .1];
+const T = { phen: wt('^Phenom'), t30: wt('^trente', 0), je: wt("^Je$", 0, ''), expl: wt("^t'explique"), mon: wt('^Mon$', 0, ''), mag: wt('^magasins'), dest: wt('^déstockages'), gros: wt('^gros'), lot: wt('^lots'), du: wt('^Du$', 0, ''), casse: wt('^cassé'), sur: wt('^Sur$', 0, ''), c130: wt('^cent'), moi: wt('^Moi'), r30: wt('^trente', 2), mes: wt('^Mes'), fq: wt('^fournisseurs'), ils: wt('^Ils'), groupe: wt('^groupe'), pour: wt('^Pour'), disc: wt('^Discord') };
+const SC = [0, T.je - .1, T.mon - .1, T.du - .1, T.sur - .1, T.moi - .1, T.mes - .1, T.ils - .1, T.pour - .1];
 window.__T = T;
 
 async function init() {
@@ -36,8 +36,8 @@ async function init() {
   const TT = {
     a: PType(L, 'COMMENT JE LES TOUCHE|À CE {PRIX} ? 👀'.replace(' 👀', ''), { size: 40, accent: PC.yellow }),
     b: PType(L, "JE T'EXPLIQUE", { size: 54 }),
-    c: PType(L, 'JE ME FOURNIS', { size: 46 }),
-    d: PType(L, 'LÀ-BAS, CES PIÈCES|N\'ONT PAS LE MÊME {PRIX}', { size: 34, accent: PC.yellow }),
+    c: PType(L, 'MON FOURNISSEUR', { size: 46 }),
+    d: PType(L, 'IL TOUCHE LES PIÈCES|À PRIX {CASSÉ}', { size: 38, accent: PC.yellow }),
     e: PType(L, 'CHEZ EUX', { size: 56, accent: PC.red }),
     f: PType(L, 'CHEZ {NOUS}', { size: 56, accent: PC.yellow }),
     g: PType(L, 'MES FOURNISSEURS', { size: 42 }),
@@ -49,14 +49,16 @@ async function init() {
   const card0 = PCard(L, IMG, { w: 400, h: 520, crop: [35, 540, 550, 925, IW, IH], tag: 'PHENOM ÉLITE', tagBg: '#fff' });
   const p30 = PTag(L, '30€', PC.yellow, '#0A0A12', 76);
   // scène 2 : globe → avion → maison
-  const globe = PIcon(L, 'globe', 14), house = PIcon(L, 'house', 14), plane = PIcon(L, 'plane', 9);
+  const globe = PIcon(L, 'house', 14), house = PIcon(L, 'box', 14), plane = PIcon(L, 'box', 6);
+  const labM = PTag(L, 'MAGASINS', '#fff', '#0A0A12', 24), labF = PTag(L, 'FOURNISSEUR', '#fff', '#0A0A12', 24);
   const dash = E(L, `width:440px;height:0;border-top:8px dashed #9FC0FF`, '', 'L');
-  const tagEtr = PTag(L, "À L'ÉTRANGER", PC.yellow, '#0A0A12', 40);
-  const tagLot = PTag(L, 'VENTE EN LOT', PC.green, '#0A0A12', 40);
+  const tagEtr = PTag(L, 'BOSSE AVEC DES MAGASINS', PC.yellow, '#0A0A12', 32);
+  const tagDest = PTag(L, 'DÉSTOCKAGE', PC.pink, '#fff', 40);
+  const tagLot = PTag(L, 'EN GROS LOTS', PC.green, '#0A0A12', 40);
   const boxes = [0, 1, 2].map(() => PIcon(L, 'box', 10));
   // scène 3 : barres de prix
   const bar = (lab, col) => { const w = E(L, `display:flex;flex-direction:column;gap:16px;width:max-content`, `<div style="font:30px PX;color:#fff;letter-spacing:.08em;text-shadow:0 4px 0 #000">${lab}</div>`, 'L'); const row = E(w, `display:flex;gap:8px;padding:10px;background:rgba(5,8,30,.8);box-shadow:0 0 0 4px #05060C,0 0 0 8px #2A3366`); w.seg = Array.from({ length: 12 }, () => E(row, `width:52px;height:56px;background:#1B2250`)); w.col = col; return w; };
-  const barA = bar('● LÀ-BAS', PC.red), barB = bar('● CHEZ NOUS', PC.green);
+  const barA = bar('● PRIX EN MAGASIN', PC.red), barB = bar('● PRIX DÉSTOCKAGE', PC.green);
   // scènes 4-5 : chez eux / chez nous
   const cardE = PCard(L, IMG, { w: 400, h: 520, crop: [35, 540, 550, 925, IW, IH], tag: 'SUR VINTED', tagBg: '#fff' });
   cardE.ph.style.filter = 'grayscale(.85) brightness(.8)';
@@ -83,17 +85,18 @@ async function init() {
     on(card0, s === 0); on(p30, s === 0 && t > T.t30);
     if (s === 0) { const k = spring(t - .2, 12, .6); card0.style.transform = P(lerp(-300, 470, k), 860) + ` rotate(${-5 + (1 - k) * -20}deg)`; if (t > T.t30) p30.style.transform = P(700, 1150) + ` rotate(-10deg) scale(${lerp(2.6, 1, spring(t - T.t30, 18, .45))})`; }
     // scène 2
-    { const v = s === 2; [globe, house, dash, plane, tagEtr].forEach(e => on(e, v)); on(tagLot, v && t > T.vente); boxes.forEach(b => on(b, v && t > T.lot - .1));
-      if (v) { const k = spring(t - t0, 14, .6); tagEtr.style.transform = P(540, 410) + ` scale(${spring(t - T.etr + .1, 16, .5)})`; globe.style.transform = P(250, 760) + ` scale(${k})`; house.style.transform = P(830, 760) + ` scale(${spring(t - t0 - .15, 14, .6)})`;
+    { const v = s === 2; [globe, house, dash, plane, labM, labF].forEach(e => on(e, v)); on(tagEtr, v && t > T.mag - .2); on(tagDest, v && t > T.dest); on(tagLot, v && t > T.gros); boxes.forEach(b => on(b, v && t > T.lot - .1));
+      if (v) { const k = spring(t - t0, 14, .6); tagEtr.style.transform = P(540, 410) + ` scale(${spring(t - T.mag + .2, 16, .5)})`; labM.style.transform = P(250, 870); labF.style.transform = P(830, 870);
+        if (t > T.dest) tagDest.style.transform = P(540, 560) + ` rotate(3deg) scale(${spring(t - T.dest, 16, .5)})`; globe.style.transform = P(250, 760) + ` scale(${k})`; house.style.transform = P(830, 760) + ` scale(${spring(t - t0 - .15, 14, .6)})`;
         dash.style.transform = P(540, 760); dash.style.width = 440 * easeOut(seg(t, t0 + .2, t0 + .8)) + 'px';
-        const u = (seg(t, T.etr, T.dir + .6)); plane.style.transform = P(lerp(330, 750, ease(u)), 690 - Math.sin(u * Math.PI) * 50) + ` rotate(${Math.round(Math.sin(t * 8)) * 3}deg)`;
-        if (t > T.vente) tagLot.style.transform = P(540, 990) + ` rotate(-3deg) scale(${spring(t - T.vente, 16, .5)})`;
+        const u = ((t - T.dest) * .9) % 1; on(plane, v && t > T.dest); plane.style.transform = P(lerp(340, 740, ease(u)), 740 - Math.sin(u * Math.PI) * 60);
+        if (t > T.gros) tagLot.style.transform = P(540, 1000) + ` rotate(-3deg) scale(${spring(t - T.gros, 16, .5)})`;
         boxes.forEach((b, i) => { const kk = spring(t - T.lot + .1 - i * .1, 14, .5); b.style.transform = P(380 + i * 160, lerp(900, 1200, kk)) + ` rotate(${(1 - kk) * 30}deg)`; on(b, v && t > T.lot - .1 + i * .1); }); } }
     // scène 3
     { const v = s === 3; on(barA, v); on(barB, v);
       if (v) { barA.style.transform = P(540, 720) + ` scale(${spring(t - t0, 14, .6)})`; barB.style.transform = P(540, 980) + ` scale(${spring(t - t0 - .15, 14, .6)})`;
         const fill = (b, n, ta) => b.seg.forEach((e, i) => e.style.background = (t > ta + i * .07 && i < n) ? b.col : '#1B2250');
-        fill(barA, 2, T.labas + .5); fill(barB, 11, T.chez - .3); } }
+        fill(barA, 11, SC[3] + .3); fill(barB, 3, T.casse - .1); } }
     // scène 4 : chez eux
     { const v = s === 4; on(cardE, v); on(priceE, v); on(p130, v && t > T.c130);
       if (v) { const k = spring(t - t0, 12, .6); cardE.style.transform = P(lerp(1400, 540, k), 720) + ` rotate(${3 + (1 - k) * 20}deg)`; priceE.style.transform = P(540, 1130) + ` scale(${spring(t - T.sur - .3, 14, .6)})`; if (t > T.c130) p130.style.transform = P(810, 930) + ` rotate(8deg) scale(${lerp(2.6, 1, spring(t - T.c130, 18, .45))})`; } }
@@ -116,12 +119,11 @@ async function init() {
 }
 window.buildAudio = async function (ctx) {
   const s = PixelSFX(ctx);
-  PixelMusic(ctx, DUR - .3, t => win(t, T.ils - .05, T.pour - .1) && false);
-  const TXT = ['COMMENT JE LES TOUCHE À CE PRIX ?', "JE T'EXPLIQUE", 'JE ME FOURNIS', "LÀ-BAS, CES PIÈCES N'ONT PAS LE MÊME PRIX", 'CHEZ EUX', 'CHEZ NOUS', 'MES FOURNISSEURS', 'ILS SONT DANS', 'POUR RÉCUPÉRER LE FOURNISSEUR'];
+  const TXT = ['COMMENT JE LES TOUCHE À CE PRIX ?', "JE T'EXPLIQUE", 'MON FOURNISSEUR', 'IL TOUCHE LES PIÈCES À PRIX CASSÉ', 'CHEZ EUX', 'CHEZ NOUS', 'MES FOURNISSEURS', 'ILS SONT DANS', 'POUR RÉCUPÉRER LE FOURNISSEUR'];
   SC.forEach((x, i) => { if (i) s.whoosh(x + .02, .2); s.type(x + .05, TXT[i].replace(/ /g, '').length, 30, .035); });
   s.select(T.phen); s.coin(T.t30);
-  s.select(T.etr); s.power(T.dir); s.select(T.vente); [0, 1, 2].forEach(i => s.beep(T.lot + i * .1, 300 - i * 40, .12));
-  for (let i = 0; i < 2; i++) s.beep(T.labas + .5 + i * .07, 600, .06); for (let i = 0; i < 11; i++) s.beep(T.chez - .3 + i * .07, 500 + i * 40, .06);
+  s.select(T.mag - .2); s.power(T.dest); s.select(T.gros); [0, 1, 2].forEach(i => s.beep(T.lot + i * .1, 300 - i * 40, .12));
+  for (let i = 0; i < 11; i++) s.beep(SC[3] + .3 + i * .07, 500 + i * 40, .06); for (let i = 0; i < 3; i++) s.beep(T.casse - .1 + i * .07, 900, .07); s.coin(T.casse + .2);
   s.bad(T.c130); s.good(T.r30); s.coin(T.r30 + .3);
   s.beep(T.fq + .3, 200, .12); s.select(T.groupe);
   s.jingle(T.disc - .15);
