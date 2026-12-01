@@ -40,7 +40,7 @@ async function init() {
     on(t2, ph === 1 && t < 8); on(n1, ph === 1 && t < 8); on(score, ph === 1 && t < 8);
     if (ph) { t2.type(t, 5.1); t2.style.transform = P(540, 330); n1.style.transform = P(540, 250); score.set(t, [6.6], 540, 160, 0); }
     cnt.set(t, 1.2, 3);
-    panels(t, t > 6 ? 6 : null, t > 6.5 ? 6.5 : null);
+    panels(t, t > 6 && t < 8 ? 6 : null, t > 6.5 && t < 8 ? 6.5 : null);
     const show = t < 8; on(cA, show); on(cB, show);
     cA.style.transform = P(290, 820) + ` rotate(-2deg)`; cB.style.transform = P(790, 820) + ` rotate(2deg)`;
     cA.verdict(t, 6, 'legit'); cB.verdict(t, 6.5, 'fake');

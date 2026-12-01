@@ -171,8 +171,9 @@ function PCount(parent) {
 }
 
 // ---------- sunburst ----------
-function PBurst(parent, { c1 = 'rgba(255,214,120,.38)', c2 = 'rgba(255,214,120,0)' } = {}) {
-  const el = E(parent, `width:3000px;height:3000px;border-radius:50%;background:repeating-conic-gradient(${c1} 0 8deg,${c2} 8deg 18deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%)`, '', 'L');
+function PBurst(parent, { c1 = 'rgba(214,196,150,.42)', c2 = 'rgba(20,28,70,.0)' } = {}) {
+  // rayons nets, beige doux sur le bleu nuit (comme les références), pas de dégradé chaud
+  const el = E(parent, `width:3200px;height:3200px;background:repeating-conic-gradient(${c1} 0deg 9deg,${c2} 9deg 20deg);-webkit-mask:radial-gradient(circle,#000 18%,rgba(0,0,0,.35) 45%,transparent 60%)`, '', 'L');
   el.set = (t, t0, t1, x = 540, y = 700) => { const v = t >= t0 && t < t1; on(el, v); if (v) { el.style.transform = P(x, y) + ` rotate(${t * 12}deg) scale(${spring(t - t0, 10, .7)})`; el.style.opacity = 1 - seg(t, t1 - .2, t1); } };
   return el;
 }
