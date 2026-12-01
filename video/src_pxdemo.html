@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Démo arcade pixel</title>
+<style>
+@font-face{font-family:'PX';src:url(fonts/pixel.woff2) format('woff2')}
+@font-face{font-family:'SK';src:url(fonts/silk.woff2) format('woff2')}
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body><div id="stage"></div>
+<script src="lib.js"></script>
+<script src="pixel.js"></script>
+<script>
+const IMG = "assets/vinted_on.png";
+const DUR = 10;
+async function init() {
+  await document.fonts.load('40px PX'); await document.fonts.load('40px SK'); await document.fonts.ready;
+  const stage = document.getElementById('stage');
+  const bg = PixelBG(stage);
+  const panels = PPanels(stage);
+  const burst = PBurst(stage);
+  const title = PType(stage, 'UN SEUL EST {VRAI}', { size: 50 });
+  const t2 = PType(stage, 'LE LOGO', { size: 58 });
+  const n1 = PTag(stage, 'N°1', PC.yellow, '#0A0A12', 24);
+  const score = PScore(stage, 3);
+  const cnt = PCount(stage);
+  const cA = PCard(stage, IMG, { w: 400, h: 500, crop: [36, 558, 549, 924, 1170, 2532], tag: 'VRAI', tagBg: PC.green, tagFg: '#fff', cap: 'BRODÉ & NET', capColor: PC.green });
+  const cB = PCard(stage, IMG, { w: 400, h: 500, crop: [590, 558, 300, 460, 1170, 2532], tag: 'FAUX 1:1', tagBg: PC.red, tagFg: '#fff', cap: 'IMPRIMÉ, TROP LISSE', capColor: '#FF7A93' });
+  const guy = PixelGuy(stage);
+  const btn = PButton(stage, 'LIEN EN BIO');
+  window.seek = t => {
+    bg(t);
+    const ph = t < 5 ? 0 : 1;
+    on(title, ph === 0); if (!ph) { title.type(t, .2); title.style.transform = P(540, 330); }
+    on(t2, ph === 1 && t < 8); on(n1, ph === 1 && t < 8); on(score, ph === 1 && t < 8);
+    if (ph) { t2.type(t, 5.1); t2.style.transform = P(540, 330); n1.style.transform = P(540, 250); score.set(t, [6.6], 540, 160, 0); }
+    cnt.set(t, 1.2, 3);
+    panels(t, t > 6 ? 6 : null, t > 6.5 ? 6.5 : null);
+    const show = t < 8; on(cA, show); on(cB, show);
+    cA.style.transform = P(290, 820) + ` rotate(-2deg)`; cB.style.transform = P(790, 820) + ` rotate(2deg)`;
+    cA.verdict(t, 6, 'legit'); cB.verdict(t, 6.5, 'fake');
+    burst.set(t, 8, 10, 540, 900); btn.set(t, 8.2, 540, 1000);
+    guy.pose(t, { x: 540, y: 1650, armR: t > 6 && t < 8 ? 'point' : (t > 8 ? 'up' : 'down'), mouth: t > 6 ? 'smile' : '', bubble: win(t, 2, 4) ? '?' : (win(t, 4, 5) ? '!' : ''), tb: t < 4 ? 2 : 4 });
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR }; window.seek(0);
+}
+init();
+</script></body></html>
