@@ -19,6 +19,24 @@
   rue, terrain), gros plans d'objets. Musique : originale synthétisée dans le même esprit (≈140–145 BPM,
   bounce trap léger/ludique, mineur autour de ré/la), jamais copiée.
 
+## NOUVEAU FORMAT PAR DÉFAUT (déc. 2026) — « arcade pixel » (3 vidéos de référence envoyées par l'utilisateur)
+Prioritaire sur les styles ci-dessus pour les prochaines vidéos TikTok, sauf demande contraire.
+- Look : ciel étoilé bleu nuit, sol en grille néon bleue, faisceaux de lumière qui balaient, typo pixel
+  (blanc, mots clés en jaune/vert), texte qui s'écrit lettre par lettre avec curseur « _ », étiquettes pixel
+  (jaune, vert, violet, rose), rayons « sunburst » sur les révélations, petits emojis pixel.
+- Personnage pixel-art (moi) en bas au centre, qui réagit : pointe les cartes, lève le bras, « ? » / « ! » au-dessus.
+  Personnage original (ne pas copier celui des références).
+- Vraies photos de l'utilisateur dans des cartes blanches (style polaroïd), légèrement inclinées.
+- Format A « Comment je les touche à ce prix ? » : photo de l'article + étiquette prix → « je t'explique »
+  → fournisseur à l'étranger (globe → avion → maison), vente en lot (cartons) → « là-bas / chez nous »
+  (barres de prix) → « chez eux / chez nous » (photo + sunburst) → cadenas « mes fournisseurs » →
+  « ils sont dans mon groupe privé » → bouton violet néon « LIEN EN BIO » + flèches ▲▲▲.
+- Format B « Un seul est vrai » (quiz legit check) : 2 photos gauche/droite, chrono 3-2-1, révélation, puis
+  N critères (logo, étiquette, cordons, poches…) : carte VRAI (fond vert, cadre « LEGIT ✓ ») vs FAUX (rose,
+  « 1:1 », ✗) avec légende sous chaque photo, score en haut (0/N, « +1 ») → « Alors… t'en avais combien ? ?/N,
+  écris ton score en commentaire » → « il se revend … » → « mon groupe privé » + « LIEN EN BIO » / « écris-moi EN DM ».
+- Ne jamais affirmer qu'un article du fournisseur est authentique.
+
 ## Production
 - Moteur commun : `video/lib.js` ; une page par vidéo `video/src_<nom>.html`.
 - Voix off : ElevenLabs, voix « Hugo – Punchy French Creator » (3Tp5mYhT9wrfnry9pzvV), modèle eleven_v4.
