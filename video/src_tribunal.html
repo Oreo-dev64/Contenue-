@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Le tribunal</title>
+<style>
+@font-face{font-family:'PX';src:url(fonts/pixel.woff2) format('woff2')}
+@font-face{font-family:'SK';src:url(fonts/silk.woff2) format('woff2')}
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body><div id="stage"></div>
+<script src="lib.js"></script>
+<script src="pixel.js"></script>
+<script>
+/* VIDÉO 31 — « LE TRIBUNAL DES FLOCOS » (arcade pixel, ~34 s)   voix : voix_tribunal.mp3
+   Hook : « Accusé, levez-vous ! » + coup de marteau → juge pixel derrière son bureau, l'accusé FLOCO en bas →
+   3 crimes (On Cloudtilt 135 € sur Vinted, du 1:1 qui se voit, « le fournisseur c'est une arnaque » sans regarder) →
+   pièce à conviction : 35 € chez mon fournisseur + QC + remboursé → COUPABLE ! → « espèce de gros fils de [BIP] »
+   → peine : DISCORD EN BIO → « la séance est levée » (marteau). */
+const IW = 1170, IH = 2532, OIMG = "assets/vinted_on.png", OCROP = [36, 558, 549, 924, IW, IH];
+const WORDS = WORDS_JSON("tribunal");
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.2);
+const T = { lev: wt('^levez'), le: wt('^Le$', 0, ''), trois: wt('^trois'), c1: wt('^Premier'), o135: wt('^cent'), c2: wt('^Deuxième'), un: wt('^un$', 0), voit: wt('^ça'), c3: wt('^Troisième'), dit: wt('^dit'), sans: wt('^sans'), piece: wt('^Pièce'), o35: wt('^trente-cinq', 1), qc: wt('^QC'), remb: wt('^remboursé'), verd: wt('^Le$', 1, ''), coup: wt('^coupable'), esp: wt('^Espèce'), bip: 27.92, ta: wt('^Ta$', 0, ''), disc: wt('^Discord'), la: wt('^La$', 0, ''), levee: wt('^levée') };
+const SLAMS = [.05, T.lev, T.coup, T.levee];
+const SC = [0, T.le - .1, T.c1 - .1, T.c2 - .1, T.c3 - .1, T.piece - .1, T.verd - .1, T.esp - .1, T.ta - .1, T.la - .1];
+window.__T = T;
+
+async function init() {
+  await document.fonts.load('40px PX'); await document.fonts.load('40px SK'); await document.fonts.ready;
+  const stage = document.getElementById('stage');
+  const bg = PixelBG(stage, { seed: 31 });
+  const red = E(stage, `background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,40,70,.42),rgba(110,0,20,.4))`, '', 'full');
+  const burst = PBurst(stage);
+  const L = E(stage, '', '', 'full');
+  const TITLES = ['ACCUSÉ, {LEVEZ-VOUS} !', 'LE FLOCO EST ACCUSÉ|DE {3 CRIMES}', 'CRIME N°1', 'CRIME N°2', 'CRIME N°3', 'PIÈCE À {CONVICTION}', 'LE {VERDICT}...', 'ESPÈCE DE GROS FILS DE', 'TA {PEINE} :', 'LA SÉANCE EST {LEVÉE}'];
+  const TT = TITLES.map(s => PType(L, s, { size: s.includes('|') ? 42 : (s.length > 18 ? 38 : s.length > 14 ? 46 : 56), accent: PC.yellow }));
+  // juge + bureau
+  const judge = PixelGuy(L, { scale: 12, skin: '#F1C27D', skinD: '#D9A066', hair: '#ECECF2', suit: '#1E1E26', suitD: '#33333F', accent: '#FFD23F', shoe: '#1E1E26' });
+  const bench = E(L, `width:760px;height:230px;background:linear-gradient(180deg,#8B5A3C,#5A3A22);box-shadow:0 0 0 6px #05060C,0 14px 0 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center`, `<div style="font:34px PX;color:#FFD23F;background:#3A2414;padding:14px 22px 8px;box-shadow:0 0 0 4px #05060C;letter-spacing:.1em">${pxs('TRIBUNAL DES FLOCOS')}</div>`, 'L');
+  const gavel = PIcon(L, 'gavel', 17);
+  const crimes = [0, 1, 2].map(i => PTag(L, 'CRIME ' + (i + 1), PC.red, '#fff', 34));
+  // crimes
+  const cardO = PCard(L, OIMG, { w: 360, h: 460, crop: OCROP, tag: 'ON CLOUDTILT', tagBg: '#fff' }); cardO.ph.style.filter = 'grayscale(.7)';
+  const o135 = PTag(L, 'VINTED 135 €', PC.red, '#fff', 56);
+  const t11 = PTag(L, '1:1', PC.red, '#fff', 140), voit = PTag(L, 'ÇA SE VOIT', PC.yellow, '#0A0A12', 60);
+  const sayF = PSay(L, "LE FOURNISSEUR C'EST UNE ARNAQUE", { size: 32 }), sans = PTag(L, 'SANS AVOIR REGARDÉ', PC.yellow, '#0A0A12', 44);
+  // pièce à conviction
+  const cardP = PCard(L, OIMG, { w: 400, h: 510, crop: OCROP, tag: 'PIÈCE N°1', tagBg: PC.yellow }); cardP.style.boxShadow = `0 0 0 5px #05060C,0 0 60px 16px rgba(255,210,63,.55)`;
+  const o35 = PTag(L, '35 €', PC.green, '#0A0A12', 80), tqc = PTag(L, 'PHOTOS QC ✓', '#fff', '#0A0A12', 38), trm = PTag(L, 'REMBOURSÉ SI PAS BON ✓', PC.green, '#0A0A12', 34);
+  const coup = PBig(L, 'COUPABLE !', PC.red, 96, '#7A0A1A');
+  const cens = PCensor(L);
+  const btn = PButton(L, 'DISCORD EN BIO', { size: 54 });
+  const floco = PixelGuy(stage, { scale: 10, skin: '#E0AC7E', skinD: '#C68A5E', hair: '#151515', suit: '#7C8192', suitD: '#555A6A', accent: '#FF3B5C', shoe: '#D9D9D9' });
+  const ftag = PTag(stage, 'ACCUSÉ ▼', PC.red, '#fff', 30);
+  const flash = E(stage, 'background:#fff', '', 'full');
+  const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };
+  const pop = (el, t, t0, x, y, rot = 0, from = 2.4) => { const v = t >= t0; on(el, v); if (v) el.style.transform = P(x, y) + ` rotate(${rot}deg) scale(${lerp(from, 1, spring(t - t0, 18, .45))})`; };
+  const shake = (t, a = 8) => Math.round(Math.sin(t * 55)) * a;
+
+  window.seek = function (TT0) {
+    const t = clamp(TT0, 0, DUR - 1e-4), s = sc(t), t0 = SC[s];
+    bg(t);
+    const slam = SLAMS.filter(x => t >= x).pop() ?? -9, sd = t - slam, sk = sd < .3 ? shake(t, 10) * (1 - sd / .3) : 0;
+    L.style.transform = `translate(${sk}px,${sk * .6}px)`;
+    TT.forEach((e, k) => on(e, k === s)); TT[s].type(t, t0 + .05, 32); TT[s].style.transform = P(540, 300);
+    on(red, (s === 6 && t > T.coup) || s === 7 || win(t, 0, .35)); red.style.opacity = .5 + .5 * (Math.floor(t * 6) % 2);
+    // juge
+    const jv = [0, 1, 6, 7, 8, 9].includes(s); on(judge, jv); on(bench, jv); on(gavel, jv);
+    if (jv) { judge.pose(t, { x: 540, y: 1000, armR: 'up', mouth: s === 7 ? 'o' : '', bubble: s === 7 && t > T.bip ? '#@!' : '', tb: T.bip });
+      bench.style.transform = P(540, 960); const g = sd < .25 ? lerp(-50, 20, sd / .25) : lerp(20, -10, seg(sd, .25, .6)); gavel.style.transform = P(820, 760) + ` rotate(${g}deg)`; }
+    crimes.forEach((e, i) => { const tt = T.trois + .15 + i * .22, v = s === 1 && t > tt; on(e, v); if (v) pop(e, t, tt, 270 + i * 270, 1160, (i - 1) * 4, 2); });
+    // crimes
+    on(cardO, s === 2); on(o135, s === 2 && t > T.o135); if (s === 2) { cardO.style.transform = P(540, 760) + ` rotate(-3deg) scale(${spring(t - t0 - .2, 14, .55)})`; pop(o135, t, T.o135, 700, 1080, 5, 3); }
+    on(t11, s === 3 && t > T.un); on(voit, s === 3 && t > T.voit); if (s === 3) { pop(t11, t, T.un, 540, 700, -6, 3); pop(voit, t, T.voit, 540, 960, 4, 3); }
+    on(sayF, s === 4 && t > T.dit - .2); on(sans, s === 4 && t > T.sans); if (s === 4) { pop(sayF, t, T.dit - .2, 540, 760, -2, 1.4); pop(sans, t, T.sans, 540, 1000, 3, 2.4); }
+    // pièce à conviction
+    burst.set(t, T.o35, SC[6], 540, 760);
+    on(cardP, s === 5); on(o35, s === 5 && t > T.o35); on(tqc, s === 5 && t > T.qc); on(trm, s === 5 && t > T.remb);
+    if (s === 5) { const k = spring(t - t0, 10, .55); cardP.style.transform = P(540, 740) + ` scale(${lerp(.3, 1, k)}) rotate(${(1 - k) * -180}deg)`; pop(o35, t, T.o35, 820, 960, -8); pop(tqc, t, T.qc, 300, 1100, -4, 2); pop(trm, t, T.remb, 600, 1180, 3, 2); }
+    // verdict / BIP
+    on(coup, s === 6 && t > T.coup); if (s === 6 && t > T.coup) coup.style.transform = P(540 + shake(t, 3), 1170) + ` rotate(-6deg) scale(${lerp(3, 1, spring(t - T.coup, 16, .45))})`;
+    cens.set(s === 7 ? t : -1, T.bip, 540, 1170); on(cens, s === 7 && t > T.bip - .02);
+    btn.set(t, s >= 8 ? T.disc - .2 : 1e9, 540, 1250);
+    // accusé
+    const fv = s !== 5 && s !== 8 && s !== 9; on(floco, fv); on(ftag, fv && s <= 4 && s !== 1);
+    if (fv) { const up = win(t, T.lev, T.lev + .5) ? Math.sin((t - T.lev) / .5 * Math.PI) * 60 : 0;
+      floco.pose(t, { x: 540, y: 1645, jump: up, mouth: s === 4 ? 'smile' : 'o', armL: s === 4 ? 'point' : 'down', armR: s === 0 && t > T.lev ? 'up' : 'down', bubble: (s === 6 && t > T.coup) ? '!!' : (s === 2 && t > T.o135 ? '?' : ''), tb: s === 6 ? T.coup : T.o135 });
+      ftag.style.transform = P(540, 1210 + Math.round(Math.sin(t * 5)) * 8); }
+    const fd = t - t0; on(flash, (s > 0 && fd < .12) || SLAMS.some(x => win(t, x, x + .08))); flash.style.opacity = .35;
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+}
+window.buildAudio = async function (ctx) {
+  const s = PixelSFX(ctx);
+  SC.forEach((x, i) => { if (i) s.whoosh(x + .02, .2); s.type(x + .05, 12, 32, .03); });
+  [.05, T.lev, T.coup, T.levee].forEach(x => { s.noise(x, .12, 900, .7); s.tone(x, .25, 'square', 140, 60, .2); });   // marteau
+  [0, 1, 2].forEach(i => s.beep(T.trois + .15 + i * .22, 330, .12));
+  s.bad(T.o135, .07); s.select(T.un); s.beep(T.voit, 300, .12); s.select(T.dit - .2); s.bad(T.sans, .07);
+  s.good(T.o35); s.coin(T.o35 + .3); s.select(T.qc); s.select(T.remb);
+  for (let x = T.verd; x < T.coup - .05; x += .06) s.noise(x, .05, 300, .25);                                           // roulement
+  [[523, 0], [415, .2], [330, .4], [262, .6]].forEach(([f, d]) => s.tone(T.coup + d, .2, 'square', f, f, .12));
+  s.tone(T.bip, .45, 'sine', 1000, 1000, .32, .005);                                                                  // BIP
+  s.jingle(T.disc - .2);
+};
+init();
+</script>
+</body></html>

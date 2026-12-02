@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Game over</title>
+<style>
+@font-face{font-family:'PX';src:url(fonts/pixel.woff2) format('woff2')}
+@font-face{font-family:'SK';src:url(fonts/silk.woff2) format('woff2')}
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body><div id="stage"></div>
+<script src="lib.js"></script>
+<script src="pixel.js"></script>
+<script>
+/* VIDÉO 30 — « GAME OVER » (arcade pixel, ~38 s)   voix : voix_gameover.mp3
+   Hook : « Lui, c'est un floco. Et il va perdre trois vies en trente secondes. » → 3 cœurs → vie 1 : Berlin 320 € sur
+   Vinted → vie 2 : du 1:1, grillé (même sa mère) → vie 3 : il demande mon fournisseur, « NON. » → GAME OVER (il tombe)
+   → « espèce de gros fils de [BIP] » → moi : Berlin 25 € → déstockage → CONTINUER ? 9…  INSERT COIN → DISCORD. */
+const IW = 1170, IH = 2532, BIMG = "assets/vinted_berlin.png", BCROP = [35, 570, 550, 924, IW, IH];
+const WORDS = WORDS_JSON("gameover");
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.2);
+const T = { et: wt('^Et$', 0, ''), v1: wt('^Vie', 0, ''), b320: wt('^trois', 1), aie: wt('^Aïe'), v2: wt('^Vie', 1, ''), un: wt('^un$', 2), grille: wt('^grille'), mere: wt('^Même'), v3: wt('^Vie', 2, ''), demande: wt('^demande'), non: wt('^non'), game: wt('^Game'), esp: wt('^Espèce'), bip: 23.02, moi: wt('^Moi'), b25: wt('^vingt-cinq'), mon: wt('^Mon$', 0, ''), dest: wt('^déstockage'), casse: wt('^cassé'), tu: wt('^Tu$', 0, ''), ins: wt('^Insère'), pour: wt('^Pour$', 0, ''), disc: wt('^Discord') };
+const LOST = [T.aie, T.mere + .3, T.non + .3];
+const SC = [0, T.et - .1, T.v1 - .1, T.v2 - .1, T.v3 - .1, T.game - .1, T.esp - .1, T.moi - .3, T.mon - .1, T.tu - .1, T.pour - .1];
+window.__T = T;
+
+async function init() {
+  await document.fonts.load('40px PX'); await document.fonts.load('40px SK'); await document.fonts.ready;
+  const stage = document.getElementById('stage');
+  const bg = PixelBG(stage, { seed: 30 });
+  const red = E(stage, `background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,40,70,.45),rgba(90,0,15,.55))`, '', 'full');
+  const burst = PBurst(stage);
+  const L = E(stage, '', '', 'full');
+  const TITLES = ["LUI, C'EST UN {FLOCO}", 'IL VA PERDRE {3 VIES}', 'VIE N°1', 'VIE N°2', 'VIE N°3', '', 'ESPÈCE DE GROS FILS DE', 'MOI', 'MON FOURNISSEUR', 'CONTINUER ?', 'POUR RÉCUPÉRER|LE {FOURNISSEUR}'];
+  const TT = TITLES.map(s => PType(L, s, { size: s.includes('|') ? 42 : (s.length > 18 ? 38 : s.length > 14 ? 46 : 56), accent: PC.yellow }));
+  // cœurs : gros (s1) et HUD
+  const bigH = [0, 1, 2].map(() => PIcon(L, 'heart', 16));
+  const hud = [0, 1, 2].map(() => ({ f: PIcon(L, 'heart', 6), e: PIcon(L, 'heartE', 6) }));
+  const minus = PTag(L, '-1 VIE', PC.red, '#fff', 44);
+  // vie 1
+  const card1 = PCard(L, BIMG, { w: 360, h: 460, crop: BCROP, tag: 'NIKE RUNNING BERLIN', tagBg: '#fff' });
+  const v320 = PTag(L, 'VINTED 320 €', PC.red, '#fff', 54);
+  // vie 2
+  const t11 = PTag(L, '1:1', PC.red, '#fff', 130), grille = PTag(L, 'GRILLÉ !', PC.yellow, '#0A0A12', 70), mere = PTag(L, 'MÊME SA MÈRE', PC.pink, '#fff', 44);
+  // vie 3
+  const sayF = PSay(L, "C'EST QUOI TON FOURNISSEUR ?", { size: 30 }), sayM = PSay(L, 'NON.', { size: 70, bg: PC.red, fg: '#fff' });
+  const big = PBig(L, 'GAME<br>OVER', PC.red, 170, '#7A0A1A');
+  const fbig = PBig(L, 'FLOCO', PC.yellow, 170);
+  const cens = PCensor(L);
+  // moi
+  const cardN = PCard(L, BIMG, { w: 400, h: 510, crop: BCROP, tag: 'LA MÊME', tagBg: PC.yellow }); cardN.style.boxShadow = `0 0 0 5px #05060C,0 0 60px 16px rgba(255,210,63,.55)`;
+  const b25 = PTag(L, '25 €', PC.green, '#0A0A12', 80);
+  const shop = PIcon(L, 'house', 13), fbox = PIcon(L, 'box', 13), mov = PIcon(L, 'box', 6);
+  const dash = E(L, `width:440px;height:0;border-top:8px dashed #9FC0FF`, '', 'L');
+  const tDest = PTag(L, 'MAGASINS EN DÉSTOCKAGE', PC.pink, '#fff', 34), tCasse = PTag(L, 'PRIX CASSÉ', PC.green, '#0A0A12', 56);
+  const cnt = PBig(L, '9', PC.yellow, 260), coin = E(L, `font:52px PX;color:${PC.yellow};letter-spacing:.1em;text-shadow:0 5px 0 #000`, 'INSERT COIN', 'T');
+  const btn = PButton(L, 'DISCORD EN BIO', { size: 54 });
+  const floco = PixelGuy(stage, { scale: 10, skin: '#E0AC7E', skinD: '#C68A5E', hair: '#151515', suit: '#7C8192', suitD: '#555A6A', accent: '#FF3B5C', shoe: '#D9D9D9' });
+  floco.style.transformOrigin = '50% 100%';
+  const ftag = PTag(stage, 'FLOCO ▼', PC.red, '#fff', 30);
+  const guy = PixelGuy(stage, { scale: 10 });
+  const flash = E(stage, 'background:#fff', '', 'full');
+  const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };
+  const pop = (el, t, t0, x, y, rot = 0, from = 2.4) => { const v = t >= t0; on(el, v); if (v) el.style.transform = P(x, y) + ` rotate(${rot}deg) scale(${lerp(from, 1, spring(t - t0, 18, .45))})`; };
+  const shake = (t, a = 8) => Math.round(Math.sin(t * 55)) * a;
+
+  window.seek = function (TT0) {
+    const t = clamp(TT0, 0, DUR - 1e-4), s = sc(t), t0 = SC[s];
+    bg(t);
+    TT.forEach((e, k) => on(e, k === s && TITLES[k] !== '')); if (TITLES[s]) { TT[s].type(t, t0 + .05, 32); TT[s].style.transform = P(540 + (s === 6 ? shake(t, 3) : 0), 300); }
+    on(red, s === 5 || s === 6 || LOST.some(x => win(t, x, x + .25))); red.style.opacity = s >= 5 ? .9 : .7;
+    // cœurs
+    bigH.forEach((h, i) => { const v = s === 1; on(h, v); if (v) h.style.transform = P(270 + i * 270, 760) + ` scale(${spring(t - T.et - .3 - i * .25, 16, .45)})`; });
+    hud.forEach((h, i) => { const v = s >= 2 && s <= 6, lost = t > LOST[i]; on(h.f, v && !lost); on(h.e, v && lost); const shk = lost && t < LOST[i] + .4 ? shake(t, 6) : 0; h.f.style.transform = h.e.style.transform = P(430 + i * 110 + shk, 175) + ` scale(${lost ? lerp(1.6, 1, spring(t - LOST[i], 18, .5)) : 1})`; });
+    { const li = LOST.findIndex(x => win(t, x, x + .8)); on(minus, li >= 0); if (li >= 0) { const d = t - LOST[li]; minus.style.transform = P(820, 1160 - d * 80) + ` scale(${spring(d, 18, .5)})`; minus.style.opacity = 1 - seg(d, .5, .8); } }
+    // vie 1
+    on(card1, s === 2); on(v320, s === 2 && t > T.b320);
+    if (s === 2) { card1.style.transform = P(540 + (t > T.aie ? shake(t, 5) * (t < T.aie + .4) : 0), 760) + ` rotate(-3deg) scale(${spring(t - t0 - .2, 14, .55)})`; pop(v320, t, T.b320, 700, 1080, 5, 3); }
+    // vie 2
+    on(t11, s === 3 && t > T.un); on(grille, s === 3 && t > T.grille); on(mere, s === 3 && t > T.mere);
+    if (s === 3) { pop(t11, t, T.un, 540, 620, -6, 3); pop(grille, t, T.grille, 540, 860, 4, 3); pop(mere, t, T.mere, 540, 1020, -3, 2); }
+    // vie 3
+    on(sayF, s === 4 && t > T.demande - .2); on(sayM, s === 4 && t > T.non);
+    if (s === 4) { pop(sayF, t, T.demande - .2, 540, 800, -2, 1.4); pop(sayM, t, T.non, 760, 1060, 4, 2.2); }
+    on(fbig, s === 0 && t > .7); if (s === 0) fbig.style.transform = P(540 + shake(t, 3), 760) + ` rotate(${-4 + Math.sin(t * 9) * 2}deg) scale(${lerp(3, 1, spring(t - .7, 16, .45))})`;
+    // GAME OVER / BIP
+    on(big, s === 5 || (s === 6 && t < T.bip - .05)); if (s >= 5) big.style.transform = P(540 + shake(t, 3), s === 6 ? 820 : 760) + ` scale(${lerp(3, 1, spring(t - SC[5], 14, .5))})`;
+    cens.set(s === 6 ? t : -1, T.bip, 540, 560); on(cens, s === 6 && t > T.bip - .02);
+    // moi
+    burst.set(t, T.b25, SC[8], 540, 800);
+    on(cardN, s === 7); on(b25, s === 7 && t > T.b25);
+    if (s === 7) { const k = spring(t - t0, 10, .55); cardN.style.transform = P(540, 800) + ` scale(${lerp(.3, 1, k)}) rotate(${(1 - k) * -180}deg)`; pop(b25, t, T.b25, 810, 1090, -8); }
+    { const v = s === 8; [shop, fbox, dash].forEach(e => on(e, v)); on(mov, v && t > T.dest); on(tDest, v && t > T.dest - .3); on(tCasse, v && t > T.casse);
+      if (v) { shop.style.transform = P(250, 760) + ` scale(${spring(t - t0, 14, .6)})`; fbox.style.transform = P(830, 760) + ` scale(${spring(t - t0 - .15, 14, .6)})`; dash.style.transform = P(540, 760); dash.style.width = 440 * easeOut(seg(t, t0 + .2, t0 + .8)) + 'px';
+        const u = ((t - T.dest) * .9) % 1; mov.style.transform = P(lerp(340, 740, ease(u)), 740 - Math.sin(u * Math.PI) * 60); pop(tDest, t, T.dest - .3, 540, 520, 3); pop(tCasse, t, T.casse, 540, 1000, -4, 2.8); } }
+    { const v = s === 9; on(cnt, v); on(coin, v && t > T.ins && Math.floor(t * 3) % 2 === 0);
+      if (v) { const n = 9 - Math.floor((t - t0) * 2.2); cnt.innerHTML = String(Math.max(1, n)); cnt.style.transform = P(540, 760) + ` scale(${lerp(1.5, 1, spring(((t - t0) * 2.2) % 1 / 2.2, 20, .5))})`; coin.style.transform = P(540, 1040); } }
+    btn.set(t, s === 10 ? T.disc - .2 : 1e9, 540, 760);
+    // personnages
+    const fVis = s <= 6, mVis = s === 4 || s >= 7;
+    on(floco, fVis); on(ftag, fVis && s <= 4);
+    if (fVis) {
+      const fx = s === 4 ? 300 : 540, dead = s >= 5;
+      floco.pose(t, { x: fx, y: 1645, mouth: (s >= 2 && t > T.b320) || dead ? 'o' : '', armL: s === 4 && t < T.non ? 'point' : 'down', armR: s === 3 && t > T.un && t < T.grille ? 'up' : 'down', bubble: LOST.some(x => win(t, x, x + .6)) ? '!' : '', tb: LOST.find(x => win(t, x, x + .6)) || 0 });
+      if (dead) floco.style.transform += ` rotate(${lerp(0, 90, easeOut(seg(t, SC[5], SC[5] + .4)))}deg)`;
+      ftag.style.transform = P(fx, 1210 + Math.round(Math.sin(t * 5)) * 8);
+    }
+    on(guy, mVis);
+    if (mVis) guy.pose(t, s === 4 ? { x: 780, y: 1645, mouth: t > T.non ? 'smile' : '', armR: t > T.non ? 'up' : 'down' } : s === 7 ? { x: 540, y: 1645, armL: 'up', armR: 'up', mouth: 'smile', jump: Math.abs(Math.sin((t - t0) * 7)) * 30 } : s === 8 ? { x: 540, y: 1645, armR: 'point' } : s === 9 ? { x: 540, y: 1645, armR: 'point', mouth: 'smile', bubble: '?', tb: t0 + .2 } : { x: 540, y: 1645, armR: 'up', mouth: 'smile' });
+    const fd = t - t0; on(flash, s > 0 && fd < .12); flash.style.opacity = .35 * (1 - fd / .12);
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+}
+window.buildAudio = async function (ctx) {
+  const s = PixelSFX(ctx);
+  SC.forEach((x, i) => { if (i) s.whoosh(x + .02, .2); if (i !== 5) s.type(x + .05, 12, 32, .03); });
+  [0, 1, 2].forEach(i => s.select(T.et + .3 + i * .25, .1)); s.power(T.v1);
+  s.bad(T.b320, .06); s.select(T.un); s.beep(T.grille, 300, .12); s.beep(T.mere, 250, .12);
+  LOST.forEach(x => { s.tone(x, .1, 'square', 880, 440, .14); s.tone(x + .1, .3, 'square', 440, 110, .12); });
+  s.select(T.demande - .2); s.bad(T.non, .1);
+  [[784, 0], [740, .25], [698, .5], [659, .75], [523, 1.1]].forEach(([f, d]) => s.tone(T.game + d, d > 1 ? .7 : .22, 'square', f, f, .12));   // jingle game over
+  s.tone(T.bip, .6, 'sine', 1000, 1000, .32, .005);                                                    // BIP
+  s.good(T.b25); s.coin(T.b25 + .3); s.power(T.dest); s.select(T.casse); s.coin(T.casse + .2);
+  for (let k = 0; k < 5; k++) s.beep(SC[9] + k / 2.2, 700, .1); s.coin(T.ins + .2);
+  s.jingle(T.disc - .2);
+};
+init();
+</script>
+</body></html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Floco-mètre</title>
+<style>
+@font-face{font-family:'PX';src:url(fonts/pixel.woff2) format('woff2')}
+@font-face{font-family:'SK';src:url(fonts/silk.woff2) format('woff2')}
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body><div id="stage"></div>
+<script src="lib.js"></script>
+<script src="pixel.js"></script>
+<script>
+/* VIDÉO 29 — « LE FLOCO-MÈTRE » (arcade pixel, ~39 s)   voix : voix_scan.mp3
+   Hook : « Attends, bouge pas. Je scanne ton niveau de floco. » → laser de scan → 4 questions qui font monter la jauge
+   (Zabuza 400 € sur Vinted +30, 1:1 qui se voit +20, colis 3 semaines +20, pas le fournisseur → 100 %) → alarme
+   FLOCO DÉTECTÉ → « espèce de gros fils de [BIP] » → Zabuza 25 € → déstockage → 3 étapes → jauge qui redescend → DISCORD. */
+const IW = 1170, IH = 2532, ZIMG = "assets/vinted_zgris.png", ZCROP = [35, 554, 550, 925, IW, IH];
+const WORDS = WORDS_JSON("scan");
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.2);
+const T = { je: wt('^Je$', 0, ''), q1: wt('^Question', 0, ''), p30: wt('^Plus$', 0, ''), q2: wt('^Question', 1, ''), un: wt('^un$', 0), dix: wt('^dix'), p20a: wt('^Plus$', 1, ''), q3: wt('^Question', 2, ''), sem: wt('^semaines'), jamais: wt('^jamais'), p20b: wt('^Plus$', 2, ''), et4: wt('^Et$', 0, ''), cent: wt('^Cent$', 0, ''), esp: wt('^Espèce'), bip: 22.62, bon: wt('^Bon'), moi: wt('^Moi'), z25: wt('^vingt-cinq'), mon: wt('^Mon$', 0, ''), dest: wt('^déstockages'), casse: wt('^cassé'), env: wt("^J'envoie"), qc: wt('^QC'), jours: wt('^jours'), pour: wt('^Pour$', 0, ''), disc: wt('^Discord') };
+const SC = [0, T.je - .1, T.q1 - .1, T.q2 - .1, T.q3 - .1, T.et4 - .1, T.esp - .1, T.moi - .25, T.mon - .1, T.env - .1, T.pour - .1];
+window.__T = T;
+
+async function init() {
+  await document.fonts.load('40px PX'); await document.fonts.load('40px SK'); await document.fonts.ready;
+  const stage = document.getElementById('stage');
+  const bg = PixelBG(stage, { seed: 29 });
+  const red = E(stage, `background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,40,70,.42),rgba(120,0,20,.3))`, '', 'full');
+  const burst = PBurst(stage);
+  const L = E(stage, '', '', 'full');
+  const TITLES = ['ATTENDS, {BOUGE PAS}', 'JE SCANNE TON NIVEAU|DE {FLOCO}', 'QUESTION 1', 'QUESTION 2', 'QUESTION 3', 'QUESTION 4', 'ESPÈCE DE GROS FILS DE', 'MOI', 'MON FOURNISSEUR', 'ET POUR {COMMANDER}', 'POUR SORTIR DU|MODE {FLOCO}'];
+  const TT = TITLES.map((s, i) => PType(L, s, { size: s.includes('|') ? 42 : (s.length > 18 ? 38 : s.length > 14 ? 44 : 56), accent: PC.yellow }));
+  const QS = [['TU PAIES TES ZABUZA', '400 € SUR VINTED ?'], ['TU PRENDS DU 1:1', 'QUI SE VOIT À 10 M ?'], ['TES COLIS METTENT', '3 SEMAINES... OU JAMAIS ?'], ['TU CONNAIS PAS', 'MON FOURNISSEUR ?']];
+  const qtx = QS.map(([a, b]) => PSay(L, a + '\n' + b, { size: 34 }));
+  qtx.forEach(e => e.style.whiteSpace = 'pre-line');
+  const plus = ['+30%', '+20%', '+20%', '100%'].map((s, i) => PTag(L, s, i === 3 ? PC.red : PC.yellow, i === 3 ? '#fff' : '#0A0A12', 80));
+  const zcard = PCard(L, ZIMG, { w: 300, h: 380, crop: ZCROP, tag: 'VINTED 400 €', tagBg: PC.red, tagFg: '#fff' }); zcard.ph.style.filter = 'grayscale(.8)';
+  const t11 = PTag(L, '1:1 ✗', PC.red, '#fff', 90);
+  const box = PIcon(L, 'box', 14); const zz = PTag(L, 'J+21... J+22...', '#fff', '#0A0A12', 34);
+  // scan
+  const laser = E(L, `width:1080px;height:10px;background:${PC.red};box-shadow:0 0 30px 10px rgba(255,59,92,.7)`, '', 'L');
+  const scanTag = PTag(L, 'SCAN EN COURS...', PC.green, '#0A0A12', 34);
+  const gauge = PGauge(L, 'FLOCO-METRE');
+  const alarm = PTag(L, '⚠ FLOCO DÉTECTÉ ⚠', PC.red, '#fff', 46);
+  const cens = PCensor(L);
+  const big = PBig(L, 'GROS<br>FLOCO');
+  // moi
+  const zcardN = PCard(L, ZIMG, { w: 420, h: 540, crop: ZCROP, tag: 'ZABUZA GRISE', tagBg: PC.yellow }); zcardN.style.boxShadow = `0 0 0 5px #05060C,0 0 60px 16px rgba(255,210,63,.55)`;
+  const p25 = PTag(L, '25 €', PC.green, '#0A0A12', 80);
+  const shop = PIcon(L, 'house', 13), fbox = PIcon(L, 'box', 13), mov = PIcon(L, 'box', 6);
+  const dash = E(L, `width:440px;height:0;border-top:8px dashed #9FC0FF`, '', 'L');
+  const tDest = PTag(L, 'DÉSTOCKAGE MAGASINS', PC.pink, '#fff', 36), tCasse = PTag(L, 'PRIX CASSÉ', PC.green, '#0A0A12', 56);
+  const STEPS = [['PHOTO', T.env], ['PHOTOS QC', T.qc - .3], ['6-7 JOURS', T.jours - .4]];
+  const steps = STEPS.map(([s], i) => PTag(L, (i + 1) + '. ' + s, i === 2 ? PC.green : '#fff', '#0A0A12', 46));
+  const off = PTag(L, 'MODE FLOCO : OFF', PC.green, '#0A0A12', 40);
+  const btn = PButton(L, 'DISCORD EN BIO', { size: 54 });
+  const guy = PixelGuy(stage, { scale: 10 });
+  const flash = E(stage, 'background:#fff', '', 'full');
+  const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };
+  const pop = (el, t, t0, x, y, rot = 0, from = 2.4) => { const v = t >= t0; on(el, v); if (v) el.style.transform = P(x, y) + ` rotate(${rot}deg) scale(${lerp(from, 1, spring(t - t0, 18, .45))})`; };
+  const shake = (t, a = 8) => Math.round(Math.sin(t * 55)) * a;
+  const lvl = t => { const steps = [[T.p30, .3], [T.p20a, .5], [T.p20b, .7], [T.cent, 1]]; let v = 0; steps.forEach(([x, val], i) => { const prev = i ? steps[i - 1][1] : 0; v = t >= x ? lerp(prev, val, easeOut(seg(t, x, x + .5))) : v; }); if (t > T.pour) v = lerp(1, 0, easeOut(seg(t, T.pour, T.pour + 1))); return v; };
+
+  window.seek = function (TT0) {
+    const t = clamp(TT0, 0, DUR - 1e-4), s = sc(t), t0 = SC[s];
+    bg(t);
+    TT.forEach((e, k) => on(e, k === s)); TT[s].type(t, t0 + .05, 32); TT[s].style.transform = P(540 + (s === 6 ? shake(t, 3) : 0), 300);
+    on(red, (s === 5 && t > T.cent) || s === 6); red.style.opacity = .5 + .5 * (Math.floor(t * 6) % 2);
+    // scan
+    { const v = s <= 1; on(laser, v); on(scanTag, s === 1); if (v) { laser.style.transform = `translate(0,${380 + Math.abs(((t * 1.4) % 2) - 1) * 1250}px)`; pop(scanTag, t, T.je, 540, 470, -2, 1.5); } }
+    // jauge
+    { const v = s >= 1 && s <= 5 || s === 10; on(gauge, v); if (v) gauge.set(t, lvl(t), 540, s === 10 ? 1000 : (s === 1 ? 900 : 1080)); }
+    on(alarm, s === 5 && t > T.cent); if (s === 5 && t > T.cent) pop(alarm, t, T.cent, 540 + shake(t, 4), 900, -2, 1.8);
+    // questions
+    qtx.forEach((e, i) => { const v = s === 2 + i; on(e, v); if (v) e.style.transform = P(540, 470) + ` scale(${spring(t - SC[2 + i] - .1, 16, .55)})`; });
+    plus.forEach((e, i) => { const tt = [T.p30, T.p20a, T.p20b, T.cent][i]; const v = s === 2 + i && t > tt; on(e, v); if (v) pop(e, t, tt, 820, 720, 6, 2.8); });
+    on(zcard, s === 2); if (s === 2) zcard.style.transform = P(330, 800) + ` rotate(-5deg) scale(${spring(t - SC[2] - .3, 14, .55)})`;
+    on(t11, s === 3 && t > T.un); if (s === 3) pop(t11, t, T.un, 330, 760, -8, 3);
+    on(box, s === 4); on(zz, s === 4 && t > T.sem); if (s === 4) { box.style.transform = P(330, 760 + Math.round(Math.sin(t * 3)) * 6) + ` rotate(${Math.round(Math.sin(t * 2)) * 4}deg)`; pop(zz, t, T.sem, 330, 900, -3); }
+    // BIP + GROS FLOCO
+    cens.set(s === 6 ? t : -1, T.bip, 540, 560); on(cens, s === 6 && t > T.bip - .02);
+    on(big, s === 6 && t < T.bip - .05); if (s === 6) big.style.transform = P(540 + shake(t, 4), 820) + ` rotate(${-4 + Math.sin(t * 9) * 2}deg) scale(${lerp(3, 1, spring(t - SC[6], 16, .45))})`;
+    // moi
+    burst.set(t, T.z25, SC[8], 540, 820);
+    on(zcardN, s === 7); on(p25, s === 7 && t > T.z25);
+    if (s === 7) { const k = spring(t - t0, 10, .55); zcardN.style.transform = P(540, 820) + ` scale(${lerp(.3, 1, k)}) rotate(${(1 - k) * -180}deg)`; pop(p25, t, T.z25, 810, 1110, -8); }
+    { const v = s === 8; [shop, fbox, dash].forEach(e => on(e, v)); on(mov, v && t > T.dest); on(tDest, v && t > T.dest); on(tCasse, v && t > T.casse);
+      if (v) { shop.style.transform = P(250, 760) + ` scale(${spring(t - t0, 14, .6)})`; fbox.style.transform = P(830, 760) + ` scale(${spring(t - t0 - .15, 14, .6)})`; dash.style.transform = P(540, 760); dash.style.width = 440 * easeOut(seg(t, t0 + .2, t0 + .8)) + 'px';
+        const u = ((t - T.dest) * .9) % 1; mov.style.transform = P(lerp(340, 740, ease(u)), 740 - Math.sin(u * Math.PI) * 60); pop(tDest, t, T.dest, 540, 520, 3); pop(tCasse, t, T.casse, 540, 1000, -4, 2.8); } }
+    steps.forEach((e, i) => { const tt = STEPS[i][1], v = s === 9 && t > tt; on(e, v); if (v) pop(e, t, tt, 540, 560 + i * 200, i % 2 ? 3 : -3, 2); });
+    on(off, s === 10 && t > T.pour + .9); if (s === 10) pop(off, t, T.pour + .9, 540, 1190, -2, 1.8);
+    btn.set(t, s === 10 ? T.disc - .2 : 1e9, 540, 700);
+    const POSES = [
+      { mouth: 'o', bubble: '!', tb: .1, armL: 'up' }, { armR: 'point', mouth: 'smile' }, { armL: 'point', mouth: 'o', bubble: '?', tb: SC[2] + .3 },
+      { armL: 'point', mouth: 'smile' }, { armL: 'point', mouth: 'o' }, { armR: 'point', mouth: 'o', bubble: t > T.cent ? '!!' : '?', tb: t > T.cent ? T.cent : SC[5] + .3, jump: t > T.cent ? Math.abs(Math.sin(t * 12)) * 16 : 0 },
+      { armR: 'point', mouth: 'o', bubble: t > T.bip ? '#@!' : '', tb: T.bip }, { armL: 'up', armR: 'up', mouth: 'smile', jump: Math.abs(Math.sin((t - t0) * 7)) * 30 },
+      { armR: 'point' }, { armL: 'point', mouth: 'smile' }, { armR: 'up', mouth: 'smile' }];
+    guy.pose(t, { x: 540, y: 1645, ...POSES[s] });
+    const fd = t - t0; on(flash, s > 0 && fd < .12); flash.style.opacity = .35 * (1 - fd / .12);
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+}
+window.buildAudio = async function (ctx) {
+  const s = PixelSFX(ctx);
+  SC.forEach((x, i) => { if (i) s.whoosh(x + .02, .2); s.type(x + .05, 12, 32, .03); });
+  for (let x = .05; x < T.q1 - .2; x += .5) s.tone(x, .35, 'square', 300, 900, .05);         // scan
+  [T.p30, T.p20a, T.p20b].forEach((x, i) => { for (let k = 0; k < 3; k++) s.beep(x + k * .07, 600 + i * 150 + k * 60, .08); s.bad(x + .25, .05); });
+  for (let k = 0; k < 8; k++) s.tone(T.cent + k * .3, .25, 'square', k % 2 ? 660 : 880, k % 2 ? 660 : 880, .09);  // alarme
+  [T.esp].forEach(x => { s.tone(x, .12, 'square', 220, 110, .12); });
+  s.tone(T.bip, .55, 'sine', 1000, 1000, .32, .005);                                             // BIP
+  s.good(T.z25); s.coin(T.z25 + .3); s.power(T.dest); s.select(T.casse); s.coin(T.casse + .2);
+  STEPS.forEach(([, x]) => s.select(x)); s.coin(T.jours - .2);
+  for (let k = 0; k < 10; k++) s.beep(T.pour + k * .09, 1200 - k * 80, .06); s.jingle(T.disc - .2);
+};
+init();
+</script>
+</body></html>

@@ -237,6 +237,9 @@ const PX_ICONS = {
   plane: { p: { k: '#05060C', w: '#F4F4F8', g: '#9AA3B8', r: '#FF3B5C' }, r: ['.....kk.....', '.....kwk....', '.....kwwk...', 'kk...kwwk...', 'kwk.kkwwkkkk', 'kwwkwwwwwwwk', 'kgwwwwwwwwrk', 'kkkkkwwwkkkk', '....kwwk....', '....kwk.....', '....kk......', '............'] },
   house: { p: { k: '#05060C', r: '#FF3B5C', y: '#FFD23F', d: '#7A4E2D', b: '#9FC0FF' }, r: ['.....kk.....', '....krrk....', '...krrrrk...', '..krrrrrrk..', '.krrrrrrrrk.', 'kkkkkkkkkkkk', '.kyyyyyyyyk.', '.kybbyyddyk.', '.kybbyyddyk.', '.kyyyyyddyk.', '.kyyyyyddyk.', '.kkkkkkkkkk.'] },
   box: { p: { k: '#05060C', o: '#C8955A', d: '#A57540', t: '#F0DCA8' }, r: ['kkkkkkkkkkkk', 'kooootttoook', 'kooootttoook', 'kddddtttdddk', 'kooooooooook', 'kooooooooook', 'kooooooooook', 'kooooooooook', 'kooooooooook', 'kddddddddddk', 'kkkkkkkkkkkk'] },
+  heart: { p: { k: '#05060C', r: '#FF3B5C', w: '#FFB3C1' }, r: ['............', '.kkk....kkk.', 'krwrk..krrrk', 'krrrrkkrrrrk', 'krrrrrrrrrrk', 'krrrrrrrrrrk', '.krrrrrrrrk.', '..krrrrrrk..', '...krrrrk...', '....krrk....', '.....kk.....', '............'] },
+  heartE: { p: { k: '#05060C', g: '#2A3366' }, r: ['............', '.kkk....kkk.', 'kgggk..kgggk', 'kggggkkggggk', 'kggggggggggk', 'kggggggggggk', '.kggggggggk.', '..kggggggk..', '...kggggk...', '....kggk....', '.....kk.....', '............'] },
+  gavel: { p: { k: '#05060C', b: '#8B5A3C', d: '#5A3A22', y: '#FFD23F' }, r: ['..kkkkkk....', '.kbbbbbbk...', '.kbbbbbbk...', '.kddddddk...', '..kkkbkkk...', '....kbk.....', '....kbk.....', '....kbk.....', '....kbk.....', '..kkkkkkkk..', '.kyyyyyyyyk.', 'kkkkkkkkkkkk'] },
   lock: { p: { k: '#05060C', y: '#FFD23F', o: '#C9981A', g: '#BFC6D8' }, r: ['...kkkkkk...', '..kggggggk..', '.kgk....kgk.', '.kgk....kgk.', '.kgk....kgk.', 'kkkkkkkkkkkk', 'kyyyyyyyyyyk', 'kyyyykkyyyyk', 'kyyyykkyyyyk', 'kyyyyykyyyyk', 'kooooooooook', 'kkkkkkkkkkkk'] },
 };
 function PIcon(parent, name, scale = 12) {
@@ -245,4 +248,29 @@ function PIcon(parent, name, scale = 12) {
   rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ic.p[ch]) { g.fillStyle = ic.p[ch]; g.fillRect(x, y, 1, 1); } }));
   cv.style.cssText = `width:${12 * scale}px;height:${rows.length * scale}px;image-rendering:pixelated;display:block`;
   const el = E(parent, '', '', 'L'); el.appendChild(cv); return el;
+}
+
+// ---------- barre de censure « BIP » ----------
+function PCensor(parent, w = 760) {
+  const el = E(parent, `width:${w}px;height:170px;background:#05060C;box-shadow:0 0 0 6px #fff;display:flex;align-items:center;justify-content:center;font:110px PX;color:${PC.red};letter-spacing:.1em`, 'BIP', 'L');
+  el.set = (t, t0, x = 540, y = 560) => { const v = t > t0 - .02; on(el, v); if (v) { el.style.transform = P(x, y) + ` rotate(-3deg) scale(${lerp(1.6, 1, spring(t - t0, 22, .5))})`; el.style.color = Math.floor(t * 10) % 2 ? PC.red : '#fff'; } };
+  return el;
+}
+// ---------- jauge pixel (12 segments vert → rouge) ----------
+function PGauge(parent, label = 'FLOCO-METRE') {
+  const w = E(parent, `display:flex;flex-direction:column;gap:16px;width:max-content;align-items:center`, `<div style="font:30px PX;color:#fff;letter-spacing:.08em;text-shadow:0 4px 0 #000">${pxs(label)}</div>`, 'L');
+  const row = E(w, `display:flex;gap:8px;padding:10px;background:rgba(5,8,30,.85);box-shadow:0 0 0 4px #05060C,0 0 0 8px #2A3366`);
+  const segs = Array.from({ length: 12 }, () => E(row, `width:56px;height:64px;background:#1B2250`));
+  const pct = E(w, `font:56px PX;color:#fff;text-shadow:0 5px 0 #000`, '0%');
+  const COL = i => i < 4 ? PC.green : i < 8 ? PC.yellow : PC.red;
+  w.set = (t, v, x = 540, y = 1060) => { w.style.transform = P(x, y); const n = Math.round(v * 12); segs.forEach((e, i) => e.style.background = i < n ? COL(i) : '#1B2250'); pct.textContent = Math.round(v * 100) + '%'; pct.style.color = v >= .99 ? (Math.floor(t * 8) % 2 ? PC.red : '#fff') : '#fff'; };
+  return w;
+}
+// ---------- bulle de dialogue pixel ----------
+function PSay(parent, txt, { size = 30, bg = '#fff', fg = '#0A0A12' } = {}) {
+  return E(parent, `font:${size}px PX;color:${fg};background:${bg};padding:22px 26px 16px;letter-spacing:.04em;line-height:1.4;box-shadow:0 0 0 5px #05060C,0 10px 0 5px rgba(0,0,0,.4);width:max-content;max-width:820px;white-space:normal;text-align:center`, pxs(txt), 'L');
+}
+// gros texte pixel (GROS FLOCO, GAME OVER, COUPABLE…)
+function PBig(parent, html, color = PC.yellow, size = 150, shadow = '#B8860B') {
+  return E(parent, `font:${size}px PX;color:${color};text-shadow:8px 8px 0 #05060C,0 12px 0 ${shadow};letter-spacing:.02em;text-align:center;line-height:1.15;white-space:nowrap`, pxs(html), 'T');
 }
