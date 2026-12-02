@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Gros floco</title>
+<style>
+@font-face{font-family:'PX';src:url(fonts/pixel.woff2) format('woff2')}
+@font-face{font-family:'SK';src:url(fonts/silk.woff2) format('woff2')}
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body><div id="stage"></div>
+<script src="lib.js"></script>
+<script src="pixel.js"></script>
+<script>
+/* VIDÉO 28 — « GROS FLOCO » (arcade pixel, texte écrit par l'utilisateur, ~33 s)   voix : voix_floco.mp3
+   Coup de gueule : « 1:1 ou Vinted ? » → GROS FLOCO → « fils de [BIP] » (barre de censure + bip) → fournisseur
+   aux Pays-Bas → magasins en déstockage partout en Europe → prix cassé → 3 exemples (Berlin, Zabuza grise,
+   On Cloudtilt) → « qu'est-ce que t'attends ? » → DISCORD EN BIO. Pas de musique, pas de prix du fournisseur. */
+const IW = 1170, IH = 2532;
+const ITEMS = [
+  { img: "assets/vinted_berlin.png", crop: [35, 570, 550, 924, IW, IH], name: 'NIKE RUNNING BERLIN', buy: '25 €', sell: '320 €' },
+  { img: "assets/vinted_zgris.png", crop: [35, 554, 550, 925, IW, IH], name: 'ZABUZA GRISE', buy: '25 €', sell: '400 €' },
+  { img: "assets/vinted_on.png", crop: [36, 558, 549, 924, IW, IH], name: 'ON CLOUDTILT', buy: '35 €', sell: '135 €' },
+];
+const WORDS = WORDS_JSON("floco");
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.2);
+const T = { ach: wt("^t'achètes"), un: wt('^un$', 0), vint: wt('^Vinted', 0), esp1: wt('^Espèce', 0, ''), gros1: wt('^gros', 0), esp2: wt('^Espèce', 1, ''), fils: wt('^fils'), bip: 6.33, moi: wt('^Moi'), pb: wt('^Pays-Bas'), qui: wt('^qui', 0), mag: wt('^magasins'), dest: wt('^déstockage'), eur: wt('^partout'), et: wt('^et$', 0, ''), casse: wt('^cassé'), par: wt('^Par$', 0, ''), alors: wt('^Alors'), gros2: wt('^gros', 1), rej: wt('^Rejoins'), disc: wt('^Discord') };
+ITEMS[0].t = { name: wt('^Nike'), buy: wt('^vingt-cinq', 0), sell: wt('^trois') };
+ITEMS[1].t = { name: wt('^Zabuza'), buy: wt('^vingt-cinq', 1), sell: wt('^quatre') };
+ITEMS[2].t = { name: wt('^On$', 0, ''), buy: wt('^trente-cinq', 0), sell: wt('^cent', 2) };
+const SC = [0, T.ach - .1, T.esp1 - .1, T.esp2 - .1, T.moi - .1, T.qui - .1, T.et - .1, T.par - .1, ITEMS[0].t.name - .2, ITEMS[1].t.name - .15, ITEMS[2].t.name - .15, T.alors - .1, T.rej - .1];
+window.__T = T; window.__I = ITEMS.map(i => i.t);
+
+async function init() {
+  await document.fonts.load('40px PX'); await document.fonts.load('40px SK'); await document.fonts.ready;
+  const stage = document.getElementById('stage');
+  const bg = PixelBG(stage, { seed: 28 });
+  const red = E(stage, `background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,40,70,.32),rgba(120,0,20,.2))`, '', 'full');
+  const burst = PBurst(stage);
+  const L = E(stage, '', '', 'full');
+  const TITLES = ['PUTAIN MAIS...', "T'ACHÈTES ENCORE TES|RUNNING EN {1:1} ?", 'ESPÈCE DE', 'ESPÈCE DE FILS DE', "MOI, J'AI UN|{FOURNISSEUR}", 'DES MAGASINS EN|{DÉSTOCKAGE}', 'IL TOUCHE LES PRODUITS|À PRIX {CASSÉ}', 'PAR {EXEMPLE}', 'NIKE RUNNING BERLIN', 'ZABUZA GRISE', 'ON CLOUDTILT', "ALORS QU'EST-CE|QUE T'{ATTENDS} ?", 'REJOINS MON {DISCORD}'];
+  const TT = TITLES.map((s, i) => PType(L, s, { size: s.includes('|') ? 42 : (s.length > 16 ? 44 : 56), accent: i === 1 ? PC.red : PC.yellow }));
+  // 1 : 1:1 / Vinted barrés
+  const x11 = PTag(L, '1:1 ✗', PC.red, '#fff', 90), xv = PTag(L, 'VINTED ✗', PC.red, '#fff', 70);
+  // 2 / 11 : GROS FLOCO
+  const floco = E(L, `font:150px PX;color:${PC.yellow};text-shadow:0 0 0 #05060C,8px 8px 0 #05060C,0 12px 0 #B8860B;letter-spacing:.02em;text-align:center;line-height:1.15;white-space:nowrap`, 'GROS<br>FLOCO', 'T');
+  // 3 : censure
+  const cens = E(L, `width:760px;height:170px;background:#05060C;box-shadow:0 0 0 6px #fff;display:flex;align-items:center;justify-content:center;font:110px PX;color:${PC.red};letter-spacing:.1em`, 'BIP', 'L');
+  // 4 : drapeau des Pays-Bas (pixel, qui flotte)
+  const flag = E(L, `width:420px;height:280px;box-shadow:0 0 0 6px #05060C,0 14px 0 6px rgba(0,0,0,.4);display:flex;flex-direction:column`, ['#AE1C28', '#FFFFFF', '#21468B'].map(c => `<div style="flex:1;background:${c}"></div>`).join(''), 'L');
+  const pole = E(L, `width:16px;height:520px;background:#BFC6D8;box-shadow:0 0 0 5px #05060C`, '', 'L');
+  const tPB = PTag(L, 'BASÉ AUX PAYS-BAS', PC.yellow, '#0A0A12', 40);
+  // 5 : magasins partout en Europe → colis central
+  const SH = [[200, 560], [880, 520], [150, 900], [930, 930], [330, 1190], [760, 1200]];
+  const shops = SH.map(() => PIcon(L, 'house', 9)), hub = PIcon(L, 'box', 16);
+  const lines = SH.map(() => E(L, `height:0;border-top:6px dashed #9FC0FF;transform-origin:0 0`, '', 'L'));
+  const tEur = PTag(L, 'PARTOUT EN EUROPE', PC.pink, '#fff', 40);
+  // 6 : barres
+  const bar = (lab, col) => { const w = E(L, `display:flex;flex-direction:column;gap:16px;width:max-content`, `<div style="font:30px PX;color:#fff;letter-spacing:.08em;text-shadow:0 4px 0 #000">${pxs(lab)}</div>`, 'L'); const row = E(w, `display:flex;gap:8px;padding:10px;background:rgba(5,8,30,.8);box-shadow:0 0 0 4px #05060C,0 0 0 8px #2A3366`); w.seg = Array.from({ length: 12 }, () => E(row, `width:52px;height:56px;background:#1B2250`)); w.col = col; return w; };
+  const barA = bar('● PRIX EN MAGASIN', PC.red), barB = bar('● PRIX DÉSTOCKAGE', PC.green);
+  // 7 : 3 mini cartes « par exemple »
+  const minis = ITEMS.map(it => PCard(L, it.img, { w: 240, h: 300, crop: it.crop }));
+  // 8-10 : articles
+  const cards = ITEMS.map(it => PCard(L, it.img, { w: 380, h: 480, crop: it.crop }));
+  const buys = ITEMS.map(it => PTag(L, 'ACHAT ' + it.buy, PC.yellow, '#0A0A12', 38));
+  const sells = ITEMS.map(it => PTag(L, 'VINTED ' + it.sell, PC.red, '#fff', 38));
+  const btn = PButton(L, 'DISCORD EN BIO', { size: 54 });
+  const guy = PixelGuy(stage, { scale: 10 });
+  const flash = E(stage, 'background:#fff', '', 'full');
+  const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };
+  const pop = (el, t, t0, x, y, rot = 0, from = 2.4) => { const v = t >= t0; on(el, v); if (v) el.style.transform = P(x, y) + ` rotate(${rot}deg) scale(${lerp(from, 1, spring(t - t0, 18, .45))})`; };
+  const shake = (t, a = 8) => Math.round(Math.sin(t * 55)) * a;
+
+  window.seek = function (TT0) {
+    const t = clamp(TT0, 0, DUR - 1e-4), s = sc(t), t0 = SC[s];
+    bg(t);
+    TT.forEach((e, k) => on(e, k === s)); TT[s].type(t, t0 + .05, s === 0 ? 18 : 32); TT[s].style.transform = P(540 + (s <= 3 ? shake(t, 3) : 0), s === 0 ? 700 : 300);
+    on(red, s <= 3); red.style.opacity = s === 3 && t > T.bip - .02 && t < T.bip + .9 ? 1 : .55;
+    // 1
+    on(x11, s === 1 && t > T.un); on(xv, s === 1 && t > T.vint);
+    if (s === 1) { pop(x11, t, T.un, 330, 760, -8, 3); pop(xv, t, T.vint, 750, 1000, 7, 3); }
+    // GROS FLOCO
+    { const g = s === 2 ? T.gros1 : (s === 11 ? T.gros2 : 1e9); on(floco, t > g); if (t > g) floco.style.transform = P(540 + shake(t, 4), s === 11 ? 840 : 760) + ` rotate(${-4 + Math.sin(t * 9) * 2}deg) scale(${lerp(3, 1, spring(t - g, 16, .45))})`; }
+    // 3 : BIP
+    { const v = s === 3 && t > T.bip - .02; on(cens, v); if (v) { cens.style.transform = P(540, 560) + ` rotate(-3deg) scale(${lerp(1.6, 1, spring(t - T.bip, 22, .5))})`; cens.style.color = Math.floor(t * 10) % 2 ? PC.red : '#fff'; } }
+    // 4 : Pays-Bas
+    { const v = s === 4; on(flag, v); on(pole, v); on(tPB, v && t > T.pb - .2);
+      if (v) { const k = spring(t - t0, 12, .6); pole.style.transform = P(330, lerp(1400, 860, k)); flag.style.transform = `translate(338px,${lerp(1140, 600, k)}px) skewY(${Math.round(Math.sin(t * 5) * 2) * 2}deg)`; pop(tPB, t, T.pb - .2, 540, 1050, -3); } }
+    // 5 : Europe
+    { const v = s === 5; shops.forEach((e, i) => on(e, v && t > T.mag - .2 + i * .1)); lines.forEach((e, i) => on(e, v && t > T.dest + i * .06)); on(hub, v); on(tEur, v && t > T.eur);
+      if (v) { hub.style.transform = P(540, 880) + ` scale(${spring(t - t0, 14, .6)})`;
+        SH.forEach(([x, y], i) => { shops[i].style.transform = P(x, y) + ` scale(${spring(t - T.mag + .2 - i * .1, 16, .5)})`; const dx = 540 - x, dy = 880 - y, len = Math.hypot(dx, dy) - 120, a = Math.atan2(dy, dx); lines[i].style.width = len * easeOut(seg(t, T.dest + i * .06, T.dest + i * .06 + .4)) + 'px'; lines[i].style.transform = `translate(${x + Math.cos(a) * 60}px,${y + Math.sin(a) * 60}px) rotate(${a}rad)`; });
+        pop(tEur, t, T.eur, 540, 1370 - 330, 3); } }
+    // 6
+    { const v = s === 6; on(barA, v); on(barB, v);
+      if (v) { barA.style.transform = P(540, 720) + ` scale(${spring(t - t0, 14, .6)})`; barB.style.transform = P(540, 980) + ` scale(${spring(t - t0 - .15, 14, .6)})`;
+        const fill = (b, n, ta) => b.seg.forEach((e, i) => e.style.background = (t > ta + i * .07 && i < n) ? b.col : '#1B2250'); fill(barA, 11, t0 + .2); fill(barB, 3, T.casse - .1); } }
+    // 7
+    minis.forEach((m, i) => { const v = s === 7; on(m, v); if (v) m.style.transform = P(210 + i * 330, 800 + (i === 1 ? -40 : 0)) + ` rotate(${[-6, 2, 7][i]}deg) scale(${spring(t - t0 - i * .1, 14, .55)})`; });
+    // 8-10
+    ITEMS.forEach((it, i) => {
+      const v = s === 8 + i, lt = it.t; on(cards[i], v); on(buys[i], v && t > lt.buy); on(sells[i], v && t > lt.sell);
+      if (!v) return; const k = spring(t - t0, 12, .6);
+      cards[i].style.transform = P(lerp(i % 2 ? -300 : 1400, 540, k), 760) + ` rotate(${(i % 2 ? -3 : 3) + (1 - k) * 25}deg)`;
+      pop(buys[i], t, lt.buy, 260, 1100, -4); pop(sells[i], t, lt.sell, 810, 1130, 5, 3);
+    });
+    burst.set(t, ITEMS[0].t.sell, SC[11], 540, 760); if (s < 8) on(burst, false);
+    btn.set(t, s === 12 ? T.disc - .15 : 1e9, 540, 760);
+    // perso
+    const POSES = [
+      { mouth: 'o', bubble: '!', tb: .1 }, { armL: 'point', mouth: 'o', bubble: t > T.vint ? '?' : '!', tb: t > T.vint ? T.vint : .1 },
+      { armR: 'point', mouth: 'smile', jump: t > T.gros1 ? Math.abs(Math.sin(t * 9)) * 18 : 0 }, { armR: 'point', mouth: 'o', bubble: t > T.bip ? '#@!' : '', tb: T.bip },
+      { armL: 'point', mouth: 'smile' }, { armR: 'point' }, { armL: 'point' }, { armL: 'up', armR: 'up', mouth: 'smile' },
+      { armR: 'point', mouth: t > ITEMS[0].t.sell ? 'o' : '' }, { armL: 'point', mouth: t > ITEMS[1].t.sell ? 'o' : '' }, { armR: 'point', mouth: t > ITEMS[2].t.sell ? 'o' : '' },
+      { armR: 'point', mouth: 'smile', jump: t > T.gros2 ? Math.abs(Math.sin(t * 9)) * 18 : 0 }, { armR: 'up', mouth: 'smile' }];
+    guy.pose(t, { x: 540, y: 1645, ...POSES[s] });
+    const fd = t - t0; on(flash, s > 0 && fd < .12); flash.style.opacity = .35 * (1 - fd / .12);
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+}
+window.buildAudio = async function (ctx) {
+  const s = PixelSFX(ctx);
+  const TXT = ['PUTAIN MAIS...', "T'ACHÈTES ENCORE TES RUNNING EN 1:1 ?", 'ESPÈCE DE', 'ESPÈCE DE FILS DE', "MOI, J'AI UN FOURNISSEUR", 'DES MAGASINS EN DÉSTOCKAGE', 'IL TOUCHE LES PRODUITS À PRIX CASSÉ', 'PAR EXEMPLE', 'NIKE RUNNING BERLIN', 'ZABUZA GRISE', 'ON CLOUDTILT', "ALORS QU'EST-CE QUE T'ATTENDS ?", 'REJOINS MON DISCORD'];
+  SC.forEach((x, i) => { if (i) s.whoosh(x + .02, .2); s.type(x + .05, Math.min(24, TXT[i].replace(/ /g, '').length), i === 0 ? 18 : 32, .03); });
+  s.bad(T.un); s.bad(T.vint);
+  [T.gros1, T.gros2].forEach(x => { s.tone(x, .12, 'square', 220, 110, .14); s.tone(x + .12, .3, 'square', 165, 80, .12); });
+  s.tone(T.bip, .62, 'sine', 1000, 1000, .32, .005);   // le BIP de censure
+  s.power(T.moi); s.select(T.pb - .2);
+  for (let i = 0; i < 6; i++) s.beep(T.mag - .2 + i * .1, 500 + i * 80, .07); s.select(T.eur);
+  for (let i = 0; i < 11; i++) s.beep(SC[6] + .2 + i * .07, 500 + i * 40, .06); for (let i = 0; i < 3; i++) s.beep(T.casse - .1 + i * .07, 900, .07); s.coin(T.casse + .2);
+  s.select(SC[7] + .1);
+  ITEMS.forEach(it => { s.select(it.t.buy); s.coin(it.t.buy + .15, .08); s.bad(it.t.sell, .06); });
+  s.jingle(T.disc - .15);
+};
+init();
+</script>
+</body></html>
