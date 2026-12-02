@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>High score</title>
+<style>
+@font-face{font-family:'PX';src:url(fonts/pixel.woff2) format('woff2')}
+@font-face{font-family:'SK';src:url(fonts/silk.woff2) format('woff2')}
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body><div id="stage"></div>
+<script src="lib.js"></script>
+<script src="pixel.js"></script>
+<script>
+/* VIDÉO 27 — « HIGH SCORE » (arcade pixel, ~33 s)   voix : voix_score.mp3
+   Tableau des records : niveau 1 veste ADV (30 → 135, +105), niveau 2 On Cloudtilt (35 → 135, +100),
+   boss final Nike Running Berlin (25 → 320, ≈ +295) → NEW RECORD → classement → INSERT COIN → DISCORD EN BIO.
+   Pas de musique, pas de prix du fournisseur. */
+const IW = 1170, IH = 2532;
+const ITEMS = [
+  { img: "assets/vinted_adv.png", crop: [35, 535, 550, 927, IW, IH], name: 'VESTE NIKE ADV', buy: '30 €', sell: '135 €', gain: 105 },
+  { img: "assets/vinted_on.png", crop: [36, 558, 549, 924, IW, IH], name: 'ON CLOUDTILT', buy: '35 €', sell: '135 €', gain: 100 },
+  { img: "assets/vinted_berlin.png", crop: [35, 570, 550, 924, IW, IH], name: 'NIKE RUNNING BERLIN', buy: '25 €', sell: '320 €', gain: 295 },
+];
+const WORDS = WORDS_JSON("score");
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.2);
+const T = { les: wt('^Les$', 0, ''), n1: wt('^Niveau', 0), n2: wt('^Niveau', 1), boss: wt('^Et$', 0, ''), presque: wt('^Presque'), rec: wt('^Nouveau'), toi: wt('^Et$', 1, ''), pour: wt('^Pour$', 0, ''), disc: wt('^Discord') };
+// temps par niveau : entrée de l'article, achat, Vinted, marge
+ITEMS[0].t = { name: wt('^veste'), buy: wt('^trente$'), sell: wt('^cent', 0), gain: wt('^Plus$', 0, '') };
+ITEMS[1].t = { name: wt('^On$', 0, ''), buy: wt('^Trente-cinq', 0, ''), sell: wt('^cent', 2), gain: wt('^Plus$', 1, '') };
+ITEMS[2].t = { name: wt('^Nike', 1), buy: wt('^Vingt-cinq'), sell: wt('^Trois', 0), gain: T.presque };
+const SC = [0, T.n1 - .1, T.n2 - .1, T.boss - .1, T.rec - .1, T.toi - .1, T.pour - .1];
+window.__T = T; window.__I = ITEMS.map(i => i.t);
+
+async function init() {
+  await document.fonts.load('40px PX'); await document.fonts.load('40px SK'); await document.fonts.ready;
+  const stage = document.getElementById('stage');
+  const bg = PixelBG(stage, { seed: 27 });
+  const red = E(stage, `background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,40,70,.35),rgba(120,0,20,.25))`, '', 'full');
+  const burst = PBurst(stage);
+  const L = E(stage, '', '', 'full');
+  const TITLES = ['HIGH {SCORES}', 'NIVEAU {1}', 'NIVEAU {2}', '{BOSS FINAL}', 'NEW {RECORD} !', 'ET TOI, TU {JOUES} ?', 'POUR RÉCUPÉRER|LE {FOURNISSEUR}'];
+  const TT = TITLES.map((s, i) => PType(L, s, { size: s.includes('|') ? 40 : (s.length > 16 ? 46 : 56), accent: i === 3 ? PC.red : (i === 4 ? PC.green : PC.yellow) }));
+  const sub = PTag(L, 'LES PLUS GROSSES MARGES', PC.yellow, '#0A0A12', 30);
+  // HUD score
+  const hud = E(L, `display:flex;gap:30px;align-items:center;font:30px PX;color:#fff;letter-spacing:.08em;text-shadow:0 4px 0 #000;width:max-content`, `<span style="color:${PC.yellow}">SCORE</span><span class="v">000000</span>`, 'L');
+  const hudV = hud.querySelector('.v');
+  // cartes + étiquettes par niveau
+  const cards = ITEMS.map(it => PCard(L, it.img, { w: 380, h: 480, crop: it.crop, tag: it.name, tagBg: '#fff' }));
+  const buys = ITEMS.map(it => PTag(L, 'ACHAT ' + it.buy, PC.yellow, '#0A0A12', 40));
+  const sells = ITEMS.map(it => PTag(L, 'VINTED ' + it.sell, PC.red, '#fff', 40));
+  const gains = ITEMS.map((it, i) => PTag(L, '+' + it.gain + ' €', PC.green, '#0A0A12', 84));
+  const lvls = ITEMS.map(() => E(L, `display:flex;gap:10px;width:max-content`, [0, 1, 2].map(k => `<div style="width:30px;height:30px;box-shadow:0 0 0 4px #05060C"></div>`).join(''), 'L'));
+  // tableau des records
+  const board = E(L, `width:900px;padding:34px 40px 18px;background:rgba(5,8,30,.88);box-shadow:0 0 0 5px #05060C,0 0 0 10px ${PC.yellow},0 0 50px rgba(255,210,63,.45)`, `<div style="display:flex;justify-content:space-between;font:24px PX;color:#9FB2FF;letter-spacing:.1em;margin-bottom:26px"><span>RANG</span><span>ARTICLE</span><span>MARGE</span></div>`, 'L');
+  const ORDER = [2, 0, 1], RK = ['1ER', '2E', '3E'], RC = [PC.yellow, '#DDE3F2', '#E59A5B'];
+  const brows = ORDER.map((ix, r) => E(board, `display:flex;justify-content:space-between;align-items:center;font:30px PX;letter-spacing:.04em;margin-bottom:24px;color:${RC[r]}`, `<span style="width:110px">${RK[r]}</span><span style="flex:1;color:#fff;font-size:24px">${pxs(ITEMS[ix].name)}</span><span style="color:${PC.green}">+${ITEMS[ix].gain}€</span>`));
+  const board0 = E(L, `width:900px;padding:34px 40px 18px;background:rgba(5,8,30,.88);box-shadow:0 0 0 5px #05060C,0 0 0 10px ${PC.neon}`, `<div style="display:flex;justify-content:space-between;font:24px PX;color:#9FB2FF;letter-spacing:.1em;margin-bottom:26px"><span>RANG</span><span>ARTICLE</span><span>MARGE</span></div>` + RK.map(r => `<div style="display:flex;justify-content:space-between;font:30px PX;color:#5B6699;margin-bottom:24px"><span style="width:110px">${r}</span><span style="flex:1">? ? ? ? ? ?</span><span>???</span></div>`).join(''), 'L');
+  const coin = E(L, `font:44px PX;color:${PC.yellow};letter-spacing:.1em;text-shadow:0 5px 0 #000`, 'INSERT COIN', 'T');
+  const btn = PButton(L, 'DISCORD EN BIO', { size: 54 });
+  const guy = PixelGuy(stage, { scale: 10 });
+  const flash = E(stage, 'background:#fff', '', 'full');
+  const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };
+  const pop = (el, t, t0, x, y, rot = 0, from = 2.4) => { const v = t >= t0; on(el, v); if (v) el.style.transform = P(x, y) + ` rotate(${rot}deg) scale(${lerp(from, 1, spring(t - t0, 18, .45))})`; };
+
+  window.seek = function (TT0) {
+    const t = clamp(TT0, 0, DUR - 1e-4), s = sc(t), t0 = SC[s];
+    bg(t);
+    TT.forEach((e, k) => on(e, k === s)); TT[s].type(t, t0 + .05, 30); TT[s].style.transform = P(540, 300);
+    // fond rouge du boss
+    on(red, s === 3 && t < ITEMS[2].t.name + .3); red.style.opacity = .55 + .45 * Math.round((Math.sin(t * 16) + 1) / 2);
+    // HUD : score cumulé (compte qui monte)
+    const sum = ITEMS.reduce((a, it) => a + it.gain * easeOut(seg(t, it.t.gain, it.t.gain + .7)), 0);
+    on(hud, s >= 1 && s <= 4); hud.style.transform = P(540, 160); hudV.textContent = String(Math.round(sum)).padStart(6, '0');
+    on(sub, s === 0 && t > T.les); if (s === 0) pop(sub, t, T.les, 540, 420, -2, 1.6);
+    // niveaux
+    ITEMS.forEach((it, i) => {
+      const v = s === i + 1 || (i === 2 && s === 3), lt = it.t; on(cards[i], v && t > lt.name - .2); on(lvls[i], false);
+      on(buys[i], v && t > lt.buy); on(sells[i], v && t > lt.sell); on(gains[i], v && t > lt.gain);
+      if (!v) return;
+      const k = spring(t - lt.name + .2, 12, .6);
+      cards[i].style.transform = P(540, 760) + ` scale(${lerp(.2, 1, k)}) rotate(${(1 - k) * (i % 2 ? 40 : -40) + (i === 2 ? Math.sin(t * 3) * 2 : 0)}deg)`;
+      const out = seg(t, lt.gain - .1, lt.gain + .15);
+      pop(buys[i], t, lt.buy, 290, 1110, -4); pop(sells[i], t, lt.sell, 790, 1110, 4);
+      buys[i].style.opacity = sells[i].style.opacity = 1 - out;
+      if (t > lt.gain) gains[i].style.transform = P(540, 1100) + ` rotate(-4deg) scale(${lerp(2.8, 1, spring(t - lt.gain, 18, .45)) * (1 + .04 * Math.sin(t * 10))})`;
+    });
+    // record
+    burst.set(t, T.rec, SC[6], 540, 860);
+    { const v = s === 4 || s === 5; on(board, v); on(coin, s === 5 && Math.floor(t * 3) % 2 === 0);
+      if (v) { board.style.transform = P(540, 820) + ` scale(${spring(t - T.rec, 14, .6)})`; brows.forEach((r, k) => { const tk = T.rec + .3 + k * .25; r.style.opacity = t > tk ? 1 : 0; r.style.transform = `translateX(${(1 - spring(t - tk, 16, .6)) * 60}px)`; }); coin.style.transform = P(540, 1150); } }
+    on(board0, s === 0); if (s === 0) board0.style.transform = P(540, 820) + ` scale(${spring(t - .3, 14, .6)})`;
+    btn.set(t, s === 6 ? T.disc - .15 : 1e9, 540, 760);
+    // perso
+    const POSES = [
+      { armR: 'point', mouth: 'smile' },
+      { armL: t > ITEMS[0].t.gain ? 'up' : 'down', armR: 'point', mouth: t > ITEMS[0].t.gain ? 'smile' : '' },
+      { armL: t > ITEMS[1].t.gain ? 'up' : 'down', armR: 'point', mouth: t > ITEMS[1].t.gain ? 'smile' : '' },
+      t < ITEMS[2].t.gain ? { mouth: 'o', bubble: '!', tb: t0 + .2 } : { armL: 'up', armR: 'up', mouth: 'smile', jump: Math.abs(Math.sin((t - t0) * 7)) * 30 },
+      { armL: 'up', armR: 'up', mouth: 'smile', jump: Math.abs(Math.sin((t - t0) * 7)) * 30 },
+      { armR: 'point', mouth: 'smile', bubble: '?', tb: t0 + .2 }, { armR: 'up', mouth: 'smile' }];
+    guy.pose(t, { x: 540, y: 1645, ...POSES[s] });
+    const fd = t - t0; on(flash, s > 0 && fd < .12); flash.style.opacity = .35 * (1 - fd / .12);
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+}
+window.buildAudio = async function (ctx) {
+  const s = PixelSFX(ctx);
+  const TXT = ['HIGH SCORES', 'NIVEAU 1', 'NIVEAU 2', 'BOSS FINAL', 'NEW RECORD !', 'ET TOI, TU JOUES ?', 'POUR RÉCUPÉRER LE FOURNISSEUR'];
+  SC.forEach((x, i) => { if (i) s.whoosh(x + .02, .2); s.type(x + .05, TXT[i].replace(/ /g, '').length, 30, .035); });
+  s.select(T.les); s.power(T.n1); s.power(T.n2);
+  for (let i = 0; i < 6; i++) s.tone(T.boss + i * .25, .18, 'square', i % 2 ? 330 : 440, i % 2 ? 330 : 440, .1);
+  ITEMS.forEach(it => { s.whoosh(it.t.name - .1, .2); s.select(it.t.buy); s.bad(it.t.sell, .07); s.good(it.t.gain); for (let k = 0; k < 8; k++) s.coin(it.t.gain + .1 + k * .08, .05); });
+  s.jingle(T.rec); [0, 1, 2].forEach(k => s.select(T.rec + .3 + k * .25, .08));
+  for (let x = T.toi; x < T.pour - .1; x += .34) s.beep(x, 1200, .06);
+  s.jingle(T.disc - .15);
+};
+init();
+</script>
+</body></html>

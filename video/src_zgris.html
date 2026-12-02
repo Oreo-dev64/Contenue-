@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Zabuza gris</title>
+<style>
+@font-face{font-family:'PX';src:url(fonts/pixel.woff2) format('woff2')}
+@font-face{font-family:'SK';src:url(fonts/silk.woff2) format('woff2')}
+@font-face{font-family:'AB';src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:'IT';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'IS';src:url(fonts/serif.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'JM';src:url(fonts/mono.woff2) format('woff2')}
+html,body{margin:0;background:#050507;overflow:hidden;height:100%}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0}
+#stage *{box-sizing:border-box}
+.L{position:absolute;left:0;top:0}.T{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body><div id="stage"></div>
+<script src="lib.js"></script>
+<script src="pixel.js"></script>
+<script>
+/* VIDÉO 26 — « ZABUZA GRIS : 400 € → 25 € » (format A long, arcade pixel, ~37 s)   voix : voix_zgris.mp3
+   Hook prix → chez eux / chez nous → déstockage magasins → prix cassé → 3 étapes de commande (journal de quête)
+   → remboursé → cadenas → groupe privé → DISCORD EN BIO. Pas de musique, pas de prix du fournisseur. */
+const IMG = "assets/vinted_zgris.png", IW = 1170, IH = 2532, CROP = [35, 554, 550, 925, IW, IH];
+const WORDS = WORDS_JSON("zgris");
+const wt = (re, n = 0, fl = 'i') => { let c = 0; for (const w of WORDS) if (new RegExp(re, fl).test(w[0]) && c++ === n) return w[1]; return 0; };
+const LAST = WORDS[WORDS.length - 1][2], DUR = Math.ceil(LAST + 2.2);
+const T = { q400: wt('^quatre', 0), v25: wt('^vingt-cinq', 0), reg: wt('^Regarde'), zab: wt('^Zabuza'), sur: wt('^Sur$', 0, ''), p400: wt('^quatre', 1), moi: wt('^Moi'), p25: wt('^vingt-cinq', 1), je: wt("^t'explique") - .27, mon: wt('^Mon$', 0, ''), mag: wt('^magasins'), dest: wt('^déstockages'), gros: wt('^gros'), lot: wt('^lots'), du: wt('^Du$', 0, ''), casse: wt('^cassé'), et: wt('^Et$', 0, ''), e1: wt('^Étape', 0), photo: wt('^photo$'), e2: wt('^Étape', 1), qc: wt('^QC'), e3: wt('^Étape', 2), jours: wt('^jours'), si: wt('^Et$', 1, ''), remb: wt('^Rembours'), mes: wt('^Mes$', 0, ''), fq: wt('^fournisseurs'), ils: wt('^Ils'), groupe: wt('^groupe'), pour: wt('^Pour$', 0, ''), disc: wt('^Discord') };
+const SC = [0, T.reg - .1, T.sur - .1, T.moi - .1, T.je - .1, T.mon - .1, T.du - .1, T.et - .1, T.si - .1, T.mes - .1, T.ils - .1, T.pour - .1];
+window.__T = T;
+
+async function init() {
+  await document.fonts.load('40px PX'); await document.fonts.load('40px SK'); await document.fonts.ready;
+  const stage = document.getElementById('stage');
+  const bg = PixelBG(stage, { seed: 26 });
+  const burst = PBurst(stage);
+  const L = E(stage, '', '', 'full');
+  const TITLES = ['COMMENT JE TOUCHE|UN {ENSEMBLE} ?', 'REGARDE {BIEN}', 'CHEZ EUX', 'CHEZ {NOUS}', "JE T'EXPLIQUE", 'MON FOURNISSEUR', 'IL TOUCHE LES PIÈCES|À PRIX {CASSÉ}', 'COMMENT JE {COMMANDE} ?', "ET SI C'EST {PAS BON} ?", 'MES FOURNISSEURS', 'ILS SONT DANS', 'POUR RÉCUPÉRER|LE {FOURNISSEUR}'];
+  const TT = TITLES.map((s, i) => PType(L, s, { size: s.includes('|') ? 40 : (s.length > 14 ? 44 : 54), accent: i === 2 ? PC.red : PC.yellow }));
+  // 0 : hook
+  const card0 = PCard(L, IMG, { w: 400, h: 520, crop: CROP, tag: 'ZABUZA GRIS', tagBg: '#fff' });
+  const h400 = PTag(L, '400 €', PC.red, '#fff', 70), h25 = PTag(L, '25 € ?!', PC.yellow, '#0A0A12', 64);
+  const strike = E(L, `width:300px;height:12px;background:#fff;box-shadow:0 0 0 4px #05060C`, '', 'L');
+  // 1 : regarde bien
+  const card1 = PCard(L, IMG, { w: 470, h: 610, crop: CROP, tag: 'ZABUZA GRIS', tagBg: PC.yellow });
+  // 2 : chez eux
+  const cardE = PCard(L, IMG, { w: 400, h: 520, crop: CROP, tag: 'SUR VINTED', tagBg: '#fff' }); cardE.ph.style.filter = 'grayscale(.85) brightness(.8)';
+  const priceE = E(L, '', '', 'L'); Crop(priceE, IMG, IW, IH, 40, 1880, 700, 135, 470, 'position:relative;border-radius:10px;box-shadow:0 0 0 5px #05060C');
+  const p400 = PTag(L, '400 €', PC.red, '#fff', 70);
+  // 3 : chez nous
+  const cardN = PCard(L, IMG, { w: 420, h: 540, crop: CROP, tag: 'ZABUZA GRIS', tagBg: PC.yellow }); cardN.style.boxShadow = `0 0 0 5px #05060C,0 0 60px 16px rgba(255,210,63,.55)`;
+  const p25 = PTag(L, '25 €', PC.green, '#0A0A12', 76);
+  // 5 : magasins → fournisseur
+  const shop = PIcon(L, 'house', 14), fbox = PIcon(L, 'box', 14), mov = PIcon(L, 'box', 6);
+  const labM = PTag(L, 'MAGASINS', '#fff', '#0A0A12', 24), labF = PTag(L, 'FOURNISSEUR', '#fff', '#0A0A12', 24);
+  const dash = E(L, `width:440px;height:0;border-top:8px dashed #9FC0FF`, '', 'L');
+  const tMag = PTag(L, 'BOSSE AVEC DES MAGASINS', PC.yellow, '#0A0A12', 32), tDest = PTag(L, 'DÉSTOCKAGE', PC.pink, '#fff', 40), tLot = PTag(L, 'EN GROS LOTS', PC.green, '#0A0A12', 40);
+  const boxes = [0, 1, 2].map(() => PIcon(L, 'box', 10));
+  // 6 : barres
+  const bar = (lab, col) => { const w = E(L, `display:flex;flex-direction:column;gap:16px;width:max-content`, `<div style="font:30px PX;color:#fff;letter-spacing:.08em;text-shadow:0 4px 0 #000">${pxs(lab)}</div>`, 'L'); const row = E(w, `display:flex;gap:8px;padding:10px;background:rgba(5,8,30,.8);box-shadow:0 0 0 4px #05060C,0 0 0 8px #2A3366`); w.seg = Array.from({ length: 12 }, () => E(row, `width:52px;height:56px;background:#1B2250`)); w.col = col; return w; };
+  const barA = bar('● PRIX EN MAGASIN', PC.red), barB = bar('● PRIX DÉSTOCKAGE', PC.green);
+  // 7 : journal de quête (3 étapes)
+  const STEPS = [['ÉTAPE 1', 'PHOTO + TAILLE', T.e1], ['ÉTAPE 2', 'PHOTOS QC AVANT ENVOI', T.e2], ['ÉTAPE 3', 'LIVRÉ EN 6-7 JOURS', T.e3]];
+  const quest = E(L, `width:900px;padding:34px 34px 20px;background:rgba(5,8,30,.85);box-shadow:0 0 0 5px #05060C,0 0 0 10px ${PC.neon},0 0 40px rgba(61,107,255,.6)`, `<div style="font:26px PX;color:${PC.yellow};letter-spacing:.1em;margin-bottom:26px">${pxs('▶ QUÊTE : COMMANDER')}</div>`, 'L');
+  const rows = STEPS.map(([a, b]) => { const r = E(quest, `display:flex;align-items:center;gap:24px;margin-bottom:22px`, `<div class="ck" style="flex:none;width:56px;height:56px;background:#1B2250;box-shadow:0 0 0 4px #05060C;display:flex;align-items:center;justify-content:center;font:34px PX;color:#05060C"></div><div><div style="font:22px PX;color:#9FB2FF;letter-spacing:.08em">${pxs(a)}</div><div style="font:30px PX;color:#fff;letter-spacing:.04em;margin-top:8px">${pxs(b)}</div></div>`); r.ck = r.querySelector('.ck'); return r; });
+  // 8 : remboursé
+  const cardR = PCard(L, IMG, { w: 330, h: 420, crop: CROP }); cardR.ph.style.filter = 'grayscale(.6)';
+  const tRemb = PTag(L, 'REMBOURSÉ ✓', PC.green, '#0A0A12', 64);
+  // 9-11
+  const lock = PIcon(L, 'lock', 22);
+  const tagGrp = PTag(L, 'MON GROUPE PRIVÉ', PC.violet, '#fff', 44);
+  const lockS = PIcon(tagGrp, 'lock', 3); lockS.style.cssText = 'position:relative;display:inline-block;vertical-align:-4px;margin-right:16px'; tagGrp.prepend(lockS);
+  const btn = PButton(L, 'DISCORD EN BIO', { size: 54 });
+  const guy = PixelGuy(stage, { scale: 10 });
+  const flash = E(stage, 'background:#fff', '', 'full');
+  const sc = t => { let i = 0; SC.forEach((x, k) => { if (t >= x) i = k; }); return i; };
+  const pop = (el, t, t0, x, y, rot = 0, from = 2.6) => { const v = t >= t0; on(el, v); if (v) el.style.transform = P(x, y) + ` rotate(${rot}deg) scale(${lerp(from, 1, spring(t - t0, 18, .45))})`; };
+
+  window.seek = function (TT0) {
+    const t = clamp(TT0, 0, DUR - 1e-4), s = sc(t), t0 = SC[s];
+    bg(t);
+    TT.forEach((e, k) => on(e, k === s)); TT[s].type(t, t0 + .05, 30); TT[s].style.transform = P(540, s === 4 ? 760 : 300);
+    const vis = (arr, v) => arr.forEach(e => on(e, v));
+    // 0
+    vis([card0], s === 0); on(h400, s === 0 && t > T.q400); on(strike, s === 0 && t > T.v25); on(h25, s === 0 && t > T.v25);
+    if (s === 0) { const k = spring(t - .2, 12, .6); card0.style.transform = P(lerp(-300, 450, k), 860) + ` rotate(${-5 + (1 - k) * -20}deg)`; pop(h400, t, T.q400, 780, 640, 8); if (t > T.v25) { strike.style.transform = P(780, 640) + ` rotate(-12deg) scaleX(${easeOut(seg(t, T.v25, T.v25 + .2))})`; pop(h25, t, T.v25 + .1, 720, 1090, -8); } }
+    // 1
+    vis([card1], s === 1); if (s === 1) { const k = spring(t - t0, 10, .55); card1.style.transform = P(540, 880) + ` scale(${lerp(.3, 1, k)}) rotate(${(1 - k) * 90 + Math.sin(t * 2) * 2}deg)`; }
+    // 2
+    vis([cardE, priceE], s === 2); on(p400, s === 2 && t > T.p400);
+    if (s === 2) { const k = spring(t - t0, 12, .6); cardE.style.transform = P(lerp(1400, 540, k), 720) + ` rotate(${3 + (1 - k) * 20}deg)`; priceE.style.transform = P(540, 1130) + ` scale(${spring(t - t0 - .4, 14, .6)})`; pop(p400, t, T.p400, 810, 930, 8); }
+    // 3
+    burst.set(t, SC[3], SC[4], 540, 860);
+    vis([cardN], s === 3); on(p25, s === 3 && t > T.p25);
+    if (s === 3) { const k = spring(t - t0, 10, .55); cardN.style.transform = P(540, 860) + ` scale(${lerp(.3, 1, k)}) rotate(${(1 - k) * -180}deg)`; pop(p25, t, T.p25, 820, 1110, -8); }
+    // 5
+    { const v = s === 5; vis([shop, fbox, dash, labM, labF], v); on(tMag, v && t > T.mag - .2); on(tDest, v && t > T.dest); on(tLot, v && t > T.gros); on(mov, v && t > T.dest);
+      if (v) { const k = spring(t - t0, 14, .6); shop.style.transform = P(250, 760) + ` scale(${k})`; fbox.style.transform = P(830, 760) + ` scale(${spring(t - t0 - .15, 14, .6)})`; labM.style.transform = P(250, 870); labF.style.transform = P(830, 870);
+        dash.style.transform = P(540, 760); dash.style.width = 440 * easeOut(seg(t, t0 + .2, t0 + .8)) + 'px';
+        pop(tMag, t, T.mag - .2, 540, 410, 0, 1.6); pop(tDest, t, T.dest, 540, 560, 3); pop(tLot, t, T.gros, 540, 1000, -3);
+        const u = ((t - T.dest) * .9) % 1; mov.style.transform = P(lerp(340, 740, ease(u)), 740 - Math.sin(u * Math.PI) * 60);
+        boxes.forEach((b, i) => { on(b, v && t > T.lot - .1 + i * .1); const kk = spring(t - T.lot + .1 - i * .1, 14, .5); b.style.transform = P(380 + i * 160, lerp(1060, 1160, kk)) + ` rotate(${(1 - kk) * 30}deg)`; }); } else boxes.forEach(b => on(b, false)); }
+    // 6
+    { const v = s === 6; vis([barA, barB], v);
+      if (v) { barA.style.transform = P(540, 720) + ` scale(${spring(t - t0, 14, .6)})`; barB.style.transform = P(540, 980) + ` scale(${spring(t - t0 - .15, 14, .6)})`;
+        const fill = (b, n, ta) => b.seg.forEach((e, i) => e.style.background = (t > ta + i * .07 && i < n) ? b.col : '#1B2250'); fill(barA, 11, t0 + .3); fill(barB, 3, T.casse - .1); } }
+    // 7
+    { const v = s === 7; on(quest, v);
+      if (v) { quest.style.transform = P(540, 860) + ` scale(${spring(t - t0, 14, .6)})`;
+        rows.forEach((r, i) => { const ts = STEPS[i][2], next = i < 2 ? STEPS[i + 1][2] : T.jours + .3; r.style.opacity = t > ts - .1 ? 1 : .3; r.style.transform = `translateX(${(1 - spring(t - ts + .1, 16, .6)) * 40}px)`;
+          const done = t > next - .15; r.ck.style.background = done ? PC.green : (t > ts - .1 ? PC.yellow : '#1B2250'); r.ck.textContent = done ? '✓' : ''; r.ck.style.transform = `scale(${done ? lerp(1.5, 1, spring(t - next + .15, 18, .5)) : 1})`; }); } }
+    // 8
+    { const v = s === 8; on(cardR, v); on(tRemb, v && t > T.remb);
+      if (v) { cardR.style.transform = P(540, 820) + ` rotate(${-3 + (t < T.remb ? Math.round(Math.sin(t * 30)) * 2 : 0)}deg) scale(${spring(t - t0, 14, .6)})`; pop(tRemb, t, T.remb, 540, 1120, -6); } }
+    // 9-10
+    { const v = s === 9 || s === 10; on(lock, v); on(tagGrp, s === 10);
+      if (v) { const sh = win(t, T.fq + .3, T.ils) ? Math.round(Math.sin(t * 60)) * 8 : 0; lock.style.transform = P(540 + sh, s === 10 ? 1050 : 820) + ` scale(${spring(t - SC[9], 14, .5) * (s === 10 ? .7 : 1)})`;
+        if (s === 10) tagGrp.style.transform = P(540, 430) + ` rotate(-2deg) scale(${spring(t - T.groupe + .1, 16, .5)})`; } }
+    btn.set(t, s === 11 ? T.disc - .15 : 1e9, 540, 760);
+    // perso
+    const POSES = [
+      { armL: t > T.v25 ? 'point' : 'down', mouth: t > T.v25 ? 'o' : '', bubble: t > T.v25 ? '!' : '', tb: T.v25 },
+      { armR: 'point', mouth: 'smile' }, { mouth: 'o', bubble: t > T.p400 ? '?' : '', tb: T.p400 },
+      { armL: 'up', armR: 'up', mouth: 'smile', jump: Math.abs(Math.sin((t - t0) * 7)) * 30 }, { mouth: 'o', bubble: '!', tb: t0 },
+      { armR: 'point' }, { armL: 'point' }, { armR: 'point', mouth: 'smile' }, { mouth: t > T.remb ? 'smile' : 'o', bubble: t > T.remb ? '' : '?', tb: t0 + .3, armR: t > T.remb ? 'up' : 'down' },
+      { bubble: '?', tb: t0 + .3 }, { armR: 'point', mouth: 'smile' }, { armR: 'up', mouth: 'smile' }];
+    guy.pose(t, { x: 540, y: 1645, ...POSES[s] });
+    const fd = t - t0; on(flash, s > 0 && fd < .12); flash.style.opacity = .35 * (1 - fd / .12);
+  };
+  window.VIDEO = { w: W, h: H, duration: DUR };
+  window.seek(0);
+}
+window.buildAudio = async function (ctx) {
+  const s = PixelSFX(ctx);
+  const TXT = ['COMMENT JE TOUCHE UN ENSEMBLE ?', 'REGARDE BIEN', 'CHEZ EUX', 'CHEZ NOUS', "JE T'EXPLIQUE", 'MON FOURNISSEUR', 'IL TOUCHE LES PIÈCES À PRIX CASSÉ', 'COMMENT JE COMMANDE ?', "ET SI C'EST PAS BON ?", 'MES FOURNISSEURS', 'ILS SONT DANS', 'POUR RÉCUPÉRER LE FOURNISSEUR'];
+  SC.forEach((x, i) => { if (i) s.whoosh(x + .02, .2); s.type(x + .05, TXT[i].replace(/ /g, '').length, 30, .035); });
+  s.bad(T.q400); s.beep(T.v25, 300, .12); s.select(T.v25 + .1);
+  s.power(T.reg); s.bad(T.p400); s.good(T.p25); s.coin(T.p25 + .3);
+  s.select(T.mag - .2); s.power(T.dest); s.select(T.gros); [0, 1, 2].forEach(i => s.beep(T.lot + i * .1, 300 - i * 40, .12));
+  for (let i = 0; i < 11; i++) s.beep(SC[6] + .3 + i * .07, 500 + i * 40, .06); for (let i = 0; i < 3; i++) s.beep(T.casse - .1 + i * .07, 900, .07); s.coin(T.casse + .2);
+  [T.e1, T.e2, T.e3].forEach(x => s.select(x)); [T.e2, T.e3, T.jours + .3].forEach(x => s.coin(x - .15));
+  s.bad(T.si + .4, .08); s.good(T.remb); s.coin(T.remb + .3);
+  s.beep(T.fq + .3, 200, .12); s.select(T.groupe);
+  s.jingle(T.disc - .15);
+};
+init();
+</script>
+</body></html>
