@@ -117,7 +117,7 @@ window.buildAudio = async function (ctx) {
   [T.esp].forEach(x => { s.tone(x, .12, 'square', 220, 110, .12); });
   s.tone(T.bip, .55, 'sine', 1000, 1000, .32, .005);                                             // BIP
   s.good(T.z25); s.coin(T.z25 + .3); s.power(T.dest); s.select(T.casse); s.coin(T.casse + .2);
-  STEPS.forEach(([, x]) => s.select(x)); s.coin(T.jours - .2);
+  [T.env, T.qc - .3, T.jours - .4].forEach(x => s.select(x)); s.coin(T.jours - .2);
   for (let k = 0; k < 10; k++) s.beep(T.pour + k * .09, 1200 - k * 80, .06); s.jingle(T.disc - .2);
 };
 init();
