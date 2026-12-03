@@ -55,3 +55,27 @@ Prioritaire sur les styles ci-dessus pour les prochaines vidéos TikTok, sauf de
 - Envoyer UN seul fichier par vidéo : la version `_final` (voix + bruitages). Ne pas envoyer `_voix_seule` ni de doublon.
 - Faire toutes les vidéos demandées en amont, puis les envoyer toutes ensemble dans un seul envoi, une fois terminées.
 - Ne jamais inventer de prix d'achat : les demander à l'utilisateur.
+
+## Stratégie contenu (déc. 2026 — compte limité ~250 vues)
+- Varier les formats (pas que de l'arcade pixel ni que de la vente) : alterner vidéos utiles SANS pub
+  (vendre sur Vinted, photos, prix, erreurs de débutant) et vidéos promo ; viser ~2 utiles pour 1 promo.
+- Limiter « 1:1 », « fournisseur », comparaisons de prix agressives et « lien en bio » : pas dans chaque vidéo.
+- Hook visuel dès la 1re seconde (mouvement / texte choc avant la voix). Tester aussi 15–25 s en plus des ~40 s.
+- Utiliser la voix de l'utilisateur dès qu'il envoie un audio (aligner avec align.py + son texte).
+- Rappeler à l'utilisateur d'activer l'étiquette « contenu généré par IA ».
+
+## Erreurs déjà faites — à vérifier AVANT chaque rendu
+- `wt()` : vérifier les occurrences et la casse. Majuscule = début de phrase : utiliser le flag '' (sensible à la casse)
+  pour « Pour », « Moi », « Plus », « Et », « Vie », « Trente-cinq »… (sinon « pour vingt-cinq », « moi, »,
+  « plus grosses » sont pris). Compter les occurrences de « un », « cent », « trente », « fournisseur »… Toujours
+  afficher `window.__T` (et les temps par article) et contrôler chaque valeur avant le rendu.
+- `buildAudio` ne voit que les variables globales : ne jamais y utiliser une constante déclarée dans `init()`
+  (ex. STEPS) → tester `node render.mjs page.html x.mp4 --audio` avant le rendu complet.
+- Voix avec [laughs] : align.py se décale → utiliser les timings mot par mot renvoyés par ElevenLabs.
+- BIP : placer le bip sur le blanc mesuré après « fils de… » (RMS), pas sur le timing théorique.
+- Captures Vinted : ne pas montrer le titre de l'annonce s'il contient « Vrai »/« authentique » → recadrer sur le prix.
+- Police pixel (PX) : pas de capitales accentuées → passer par `pxs()` (déjà fait dans PType/PTag/PButton/PSay).
+- Mise en page pixel : la tête du perso est vers y≈1265 → rien en dessous de y≈1200 ; titres longs ≤ 18 caractères
+  par ligne (sinon taille 38–42 ou retour à la ligne « | ») ; les étiquettes prix ne doivent pas cacher le tag de la carte.
+- Pas d'effet « feu » (rayons jaune/orange en dégradé) ; panneaux vert/rose cachés hors des scènes de verdict.
+- Vérifier les stills (contact sheet) de CHAQUE scène avant le rendu final ; rendus en série, pas en parallèle.
