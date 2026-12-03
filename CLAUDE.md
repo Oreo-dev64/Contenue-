@@ -56,6 +56,12 @@ Prioritaire sur les styles ci-dessus pour les prochaines vidéos TikTok, sauf de
 - Faire toutes les vidéos demandées en amont, puis les envoyer toutes ensemble dans un seul envoi, une fois terminées.
 - Ne jamais inventer de prix d'achat : les demander à l'utilisateur.
 
+## Ressources
+- Google Drive de l'utilisateur (connecteur Google Drive) : rushs, photos, fichiers texte d'infos. À consulter
+  (search_files / list_recent_files) AVANT chaque demande de vidéos et y puiser en priorité.
+- Compte TikTok de l'utilisateur : @sidorf.kv ; concurrent de référence : @dedewrep (TikTok inaccessible depuis
+  la session : demander des enregistrements/captures dans le Drive pour l'analyser).
+
 ## Stratégie contenu (déc. 2026 — compte limité ~250 vues)
 - Varier les formats (pas que de l'arcade pixel ni que de la vente) : alterner vidéos utiles SANS pub
   (vendre sur Vinted, photos, prix, erreurs de débutant) et vidéos promo ; viser ~2 utiles pour 1 promo.
