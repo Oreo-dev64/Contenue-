@@ -397,3 +397,65 @@ def finish(img, shake=(0, 0)):
     if shake != (0, 0):
         o = Image.new('RGB', (W, H), BLK); o.paste(out, shake); out = o
     return out
+
+
+# ------------------------------------------------------------------ extra props (videos 6-10)
+def wrap(text, maxc):
+    lines, cur = [], ''
+    for w_ in text.split(' '):
+        if len(norm((cur + ' ' + w_).strip())) > maxc and cur:
+            lines.append(cur); cur = w_
+        else:
+            cur = (cur + ' ' + w_).strip()
+    lines.append(cur)
+    return lines
+
+
+def bubble(img, text, cx, cy, px=6, maxc=16, tail=(0, 1), scale=1.0, bg=WHT, fg=BLK):
+    """Pixel speech bubble centred on (cx, cy). tail=(dx, dy): dy=1 pointer below, dy=-1 above; dx shifts it."""
+    if scale <= 0.01: return
+    lines = wrap(text, maxc)
+    tw = max(text_width(l, px) for l in lines)
+    lh = 10 * px
+    pad = px * 3
+    bw, bh = tw + pad * 2, lh * len(lines) - 3 * px + pad * 2
+    T = px * 6
+    s = Image.new('RGBA', (bw + 2 * px, bh + 2 * T), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(s)
+    ox, oy = px, T
+    bx = ox + bw // 2 + tail[0] * bw // 4
+    if tail[1] >= 0:
+        y0, tip = oy + bh - px, oy + bh + T - px
+    else:
+        y0, tip = oy + px, oy - T + px
+    tipx = bx + tail[0] * T
+    sd.polygon([(bx - T, y0), (bx + T // 2, y0), (tipx, tip)], fill=BLK)
+    sd.rectangle([ox - px, oy - px, ox + bw + px - 1, oy + bh + px - 1], fill=BLK)
+    sd.rectangle([ox, oy, ox + bw - 1, oy + bh - 1], fill=bg)
+    sh = px if tail[1] >= 0 else -px
+    sd.polygon([(bx - T + px * 2, y0 - sh), (bx + T // 2 - px * 2, y0 - sh), (tipx, tip - sh * 3)], fill=bg)
+    for i, l in enumerate(lines):
+        draw_text(sd, ox + bw // 2 - text_width(l, px) // 2, oy + pad + i * lh, l, px, fg)
+    if scale != 1.0:
+        s = s.resize((max(1, int(s.width * scale)), max(1, int(s.height * scale))), Image.NEAREST)
+    img.alpha_composite(s, (int(cx - s.width / 2), int(cy - s.height / 2)))
+
+
+def arrow(d, x0, y0, x1, y1, col=RED, w=14):
+    d.line([(x0, y0), (x1, y1)], fill=col, width=w)
+    a = math.atan2(y1 - y0, x1 - x0); L = w * 3
+    d.polygon([(x1 + math.cos(a) * L * 0.6, y1 + math.sin(a) * L * 0.6),
+               (x1 + math.cos(a + 2.4) * L, y1 + math.sin(a + 2.4) * L),
+               (x1 + math.cos(a - 2.4) * L, y1 + math.sin(a - 2.4) * L)], fill=col)
+
+
+def mini(kind, px=6, pose='idle', flip=False):
+    return char_img(kind, pose, px, flip)
+
+
+def ctext(d, cx, y, text, px, col, maxc=None, lh=None):
+    """Centred multi-line pixel text with drop shadow."""
+    maxc = maxc or int(960 / (6 * px))
+    lh = lh or 7 * px + px * 3
+    for i, l in enumerate(wrap(text, maxc)):
+        draw_text_c(d, cx, y + i * lh, l, px, col, shadow=BLK)
