@@ -153,7 +153,7 @@ def load_words(name, subs=None):
         out = []
         for tok in body.split():
             w, ts = tok.rsplit('@', 1)
-            if w.startswith('[') or w in ('«', '»', ':', '?'):
+            if w.startswith('[') or w[0] in '«»' or w in (':', '?'):
                 if w in (':', '?') and out: out[-1] = (out[-1][0], out[-1][1] + ' ?' if w == '?' else out[-1][1] + ' :')
                 continue
             out.append((float(ts), w.upper()))
