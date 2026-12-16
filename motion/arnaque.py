@@ -127,16 +127,11 @@ def render(t):
 
 def sfx():
     out, add = mixer(DUR)
-    out += 0.55 * music(DUR, breaks=[(0.0, 2.0)], end=12.5)
     add(0.0, impact(), 0.9); add(0.0, whoosh(0.4, 3), 0.3)
-    for i in range(6): add(0.1 + i * 0.07, tick(900 + 300 * i), 0.06)
-    add(1.0, riser(1.0), 0.25)
     add(2.0, impact(), 0.7)
-    for i in range(6):
-        add(T_SNAP + i * BEAT * 1.15, whoosh(0.2, 20 + i), 0.15)
     add(5.4, whoosh(0.4, 50), 0.25); add(6.8, impact(), 0.5); add(7.52, whoosh(0.2, 51), 0.25); add(8.12, impact(), 0.45)
     add(8.96, pop(), 0.25); add(10.84, whoosh(0.4, 52), 0.25)
-    return out
+    return out * 0.5
 
 
 if __name__ == '__main__':

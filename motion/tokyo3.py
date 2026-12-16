@@ -162,7 +162,7 @@ def render(t):
 def sfx():
     out, add = mixer(DUR)
     add(0.0, impact(), 0.8); add(0.0, whoosh(0.6, 1), 0.3)
-    add(1.62, bleep(0.45, 1000), 0.55)
+    add(1.62, bleep(0.45, 1000), 1.1)
     add(3.264, impact(), 0.5)
     add(6.1, whoosh(0.4, 4), 0.25); add(7.05, whoosh(0.4, 5), 0.25)
     add(8.08, impact(), 0.45); add(8.5, whoosh(0.25, 6), 0.3)
@@ -170,7 +170,7 @@ def sfx():
     add(10.96, impact(), 0.45)
     add(12.773, impact(), 0.5)
     add(13.64, whoosh(0.4, 7), 0.25)
-    return out
+    return out * 0.5
 
 
 if __name__ == '__main__':

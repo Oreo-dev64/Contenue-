@@ -94,17 +94,15 @@ def render(t):
 
 def sfx():
     out, add = mixer(DUR)
-    out += 0.55 * music(DUR, breaks=[(2.0, 2.5)], end=13.0)
     add(0.0, impact(), 0.8); add(0.0, whoosh(0.4, 1), 0.3)
     add(1.28, impact(), 0.5)
-    add(1.5, riser(1.0), 0.2)
     add(2.5, impact(), 0.7)
     for i in range(5):
         t0 = T_FIRE + i * 2 * BEAT
-        add(t0, whoosh(0.25, 10 + i), 0.2); add(t0 + BEAT, pop(), 0.25)
+        add(t0 + BEAT, pop(), 0.25)
     add(9.55, whoosh(0.4, 30), 0.25); add(11.4, impact(), 0.45)
     for t0 in (9.64, 10.48): add(t0, tick(2400), 0.2)
-    return out
+    return out * 0.5
 
 
 if __name__ == '__main__':

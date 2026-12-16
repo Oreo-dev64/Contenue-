@@ -111,14 +111,13 @@ def render(t):
 
 def sfx():
     out, add = mixer(DUR)
-    out += 0.55 * music(DUR, breaks=[(2.0, 2.5)], end=13.0)
     add(0.0, impact(), 0.8); add(0.0, whoosh(0.4, 2), 0.3)
-    add(1.5, riser(1.0), 0.2)
+    
     for c in SEC: add(c, impact(), 0.6); add(c - 0.2, whoosh(0.3, int(c * 10)), 0.2)
     add(4.08, tick(2000), 0.18); add(9.95, pop(), 0.3)
     for i in range(3): add(11.45 + i * 0.25, tick(2400), 0.2)
     add(11.4, whoosh(0.4, 40), 0.25)
-    return out
+    return out * 0.5
 
 
 if __name__ == '__main__':
