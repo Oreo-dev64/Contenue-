@@ -73,6 +73,7 @@ def scan(img, t):
     t0, (x0, y0, x1, y1), lab = cur
     sx0, sy0 = m(x0, y0); sx1, sy1 = m(x1, y1)
     sx0, sy0, sx1, sy1 = max(30, sx0), max(140, sy0), min(W - 30, sx1), min(H - 330, sy1)
+    if sx1 - sx0 < 120 or sy1 - sy0 < 120: sx0, sy0, sx1, sy1 = 60, 200, W - 60, H - 400
     p = k(t, t0 + 0.12, 0.35)
     spot(img, sx0, sy0, sx1, sy1, 0.55 * eo(p))
     brackets(img, sx0, sy0, sx1, sy1, p, GREEN)
