@@ -5,6 +5,11 @@ from kit22 import *
 from PIL import ImageChops
 
 VO24 = os.path.join(SCR, 'dl_vo24')
+VO25 = os.path.join(SCR, 'dl_vo25')
+
+
+def _vodir(name):
+    return VO25 if os.path.exists(os.path.join(VO25, name + '.json')) else VO24
 
 CUTS = {
     'aero': os.path.join(SCR, 'aero', 'cut.png'),
@@ -19,11 +24,11 @@ NAMES = {'aero': 'AEROSWIFT', 'tokyo': 'TOKYO', 'berlin': 'BERLIN', 'rd_pants': 
 
 
 def words(name):
-    return [(a, w) for a, w in json.load(open(os.path.join(VO24, name + '.json')))]
+    return [(a, w) for a, w in json.load(open(os.path.join(_vodir(name), name + '.json')))]
 
 
 def vo24(name):
-    return os.path.join(VO24, name + '.mp3')
+    return os.path.join(_vodir(name), name + '.mp3')
 
 
 def at(ws, word, after=0.0):
