@@ -154,8 +154,12 @@ def big_text(txt, sz, col):
 class Promo:
     """scenes: list of (t0, kind, dict). kinds: hook, hero, price, minus, rank, grid, slam, auth, cta."""
 
-    def __init__(self, name, dur, scenes, hook_skip=None):
+    def __init__(self, name, dur, scenes, hook_skip=None, singe=False):
         self.name, self.dur, self.ws = name, dur, words(name)
+        self.singe = None
+        if singe:
+            import singe as _sg
+            self.singe = (_sg, _sg.vo_env(vo24(name)))
         self.scenes = sorted(scenes, key=lambda s: s[0])
         self.t_cta = [s[0] for s in self.scenes if s[1] == 'cta'][0]
         self.skip = [(s[0], self.end(i)) for i, s in enumerate(self.scenes) if s[1] in ('hook', 'slam')]
@@ -175,7 +179,11 @@ class Promo:
         col = a.get('col', {'price': RED, 'rank': RED, 'auth': GREEN, 'cta': GREEN, 'minus': GREEN}.get(kind, (80, 80, 96)))
         img = stage2(t, col, 0.7)
         getattr(self, 'k_' + kind)(img, t, t0, a)
-        captions(img, t, self.ws, skip=self.skip)
+        captions(img, t, self.ws, y=1440 if self.singe else 1490, skip=self.skip)
+        if self.singe:
+            sg, env = self.singe
+            pose = 'shaka' if kind == 'cta' else a.get('pose', sg.POSES[i % len(sg.POSES)])
+            sg.corner(img, t, env, pose)
         if t0 <= t < t0 + 0.07 and i > 0: flash(img, 0.35, WHITE)
         z = 1.0 + 0.07 * (1 - eo(k(t, t0, 0.22))) if i > 0 else 1.0
         return finish(zoom(img, z), t)
