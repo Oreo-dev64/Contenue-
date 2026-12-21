@@ -96,9 +96,9 @@ def rrect(w, h, col, r=None, a=255):
     return big.resize((w, h), Image.LANCZOS)
 
 
-def line(img, t, t0, txt, sz, col, cy, hl=None, stagger=0.06, w='Black', cx=540):
+def line(img, t, t0, txt, sz, col, cy, hl=None, stagger=0.06, w='Black', cx=540, maxw=960):
     """One line of words, each sliding up out of a mask with a spring; optional highlight pill wiping in."""
-    sz = fit_size(txt, sz, 960 if not hl else 900, w)
+    sz = fit_size(txt, sz, maxw if not hl else maxw - 60, w)
     ws = txt.split(' ')
     ims = [word_im(x, sz, col, w) for x in ws]
     sp = int(sz * 0.28)
@@ -221,6 +221,7 @@ def put(img, im, cx, cy, sc=1.0, rot=0.0):
     if abs(rot) > 0.05:
         im = im.rotate(rot, Image.BICUBIC, expand=True)
     x, y = round(cx - im.width / 2), round(cy - im.height / 2)
+    if x >= W or y >= H or x + im.width <= 0 or y + im.height <= 0: return
     if x < 0 or y < 0 or x + im.width > W or y + im.height > H:
         cx0, cy0 = max(0, -x), max(0, -y)
         im = im.crop((cx0, cy0, min(im.width, W - x), min(im.height, H - y)))
@@ -288,7 +289,7 @@ def chunks(ws):
     for a, w in ws:
         cur.append((a, w))
         n = sum(len(x) + 1 for _, x in cur)
-        if len(cur) >= 3 or n > 15 or w[-1] in '.?!,:':
+        if len(cur) >= 3 or n > 13 or w[-1] in '.?!,:':
             out.append(cur); cur = []
     if cur: out.append(cur)
     return out
@@ -324,7 +325,7 @@ class Caps:
                 lay.alpha_composite(rrect(im.width + 16, h + 6, acc, 18), (x - 8, 12))
             lay.alpha_composite(im, (x, 15))
             x += im.width + sp
-        put(img, lay, 540, self.Y, s)
+        put(img, lay, 540, self.Y, s * min(1.0, 1000 / lay.width))
 
 
 # ------------------------------------------------------------------ video
@@ -407,7 +408,7 @@ class Motion:
         if a.get('name'):
             line(img, t, t0 + 0.15, a['name'], a.get('nsz', 80), tx, 340)
         s = spring(t - t0 - 0.05, 8, 5)
-        disc(img, 540, cy, R * s, acc)
+        disc(img, 540, cy, R * s, a.get('dcol', acc))
         ring(img, 540, cy, (R + 44) * s, 8, tx, dashes=24, rot=t * 0.05, a=0.6)
         ps = spring(t - t0 - 0.18, 9, 6)
         bob = 12 * math.sin(2 * math.pi * 0.5 * (t - t0))
@@ -539,3 +540,199 @@ class Motion:
 
     def run(self):
         run(self.name, self.render, self.sfx, os.path.join(VO, self.name + '.mp3'), self.dur)
+
+
+# ------------------------------------------------------------------ extra scene kinds (news, weather, route, split)
+SUN = (255, 198, 30)
+
+
+def _ticker(img, t, t0, txt, y, bg, fg):
+    strip = word_im(('   •   '.join([txt] * 4)) + '   •   ', 44, fg, 'Bold')
+    ImageDraw.Draw(img).rectangle([0, y - 50, W, y + 50], fill=bg)
+    off = int((t - t0) * 260) % (strip.width // 4 + 1)
+    img.alpha_composite(strip.crop((off, 0, off + W, strip.height)), (0, y - strip.height // 2))
+
+
+def k_news(self, img, t, t0, a, th):
+    bg, acc, tx = th
+    x = -700 + 1240 * eo(k(t, t0, 0.35))
+    band = rrect(1240, 200, RED, 0).copy()
+    tt = word_im(a.get('title', 'FLASH SPÉCIAL'), fit_size(a.get('title', 'FLASH SPÉCIAL'), 110, 1000), WHITE)
+    band.alpha_composite(tt, ((1240 - tt.width) // 2, (200 - tt.height) // 2))
+    put(img, band, x, a.get('by', 330), 1, -4)
+    if t >= t0 + 0.3:                                   # LIVE pill, blinking dot
+        lp = rrect(190, 70, WHITE).copy()
+        if int(t * 2.5) % 2 == 0:
+            ImageDraw.Draw(lp).ellipse([22, 23, 46, 47], fill=RED)
+        lw = word_im('LIVE', 32, INK)
+        lp.alpha_composite(lw, (62, (70 - lw.height) // 2))
+        put(img, lp, 160, 170, spring(t - t0 - 0.3, 12, 7))
+    fw, fh = a.get('fw', 820), a.get('fh', 600)
+    s = spring(t - t0 - 0.2, 8, 6)
+    if s > 0:
+        fr = rrect(fw + 36, fh + 36, INK, 48).copy()
+        inner = rrect(fw, fh, a.get('screen', acc), 34).copy()
+        if a.get('smeme'):
+            m = sticker(a['smeme'], fh - 50)
+            inner.alpha_composite(m, ((fw - m.width) // 2, 40 + int(6 * math.sin(3 * t))))
+        elif a.get('key'):
+            pr = product(a['key'], fh - 80)
+            inner.alpha_composite(pr, ((fw - pr.width) // 2, (fh - pr.height) // 2))
+        mask = rrect(fw, fh, WHITE, 34).getchannel('A')
+        inner.putalpha(Image.fromarray(np.minimum(np.array(inner.getchannel('A')), np.array(mask))))
+        fr.alpha_composite(inner, (18, 18))
+        put(img, fr, 540, a.get('fy', 820), s, a.get('frot', 2))
+    if a.get('ticker'):
+        _ticker(img, t, t0, a['ticker'], a.get('ty', 1270), INK, CREAM)
+
+
+def _cloud(img, cx, cy, sc, col):
+    for dx, dy, r in ((-130, 30, 105), (0, -40, 150), (135, 20, 115), (60, 50, 100), (-60, 55, 100)):
+        disc(img, cx + dx * sc, cy + dy * sc, r * sc, col)
+
+
+def k_weather(self, img, t, t0, a, th):
+    bg, acc, tx = th
+    if a.get('tag'):
+        put(img, tag(a['tag'], tx, bg, 36), 540, 220, spring(t - t0 - 0.05, 12, 7))
+    cx, cy = 540, a.get('iy', 520)
+    s = spring(t - t0 - 0.1, 8, 5)
+    if a['sky'] == 'sun':
+        for j in range(12):
+            ang = j / 12 * 360 + (t - t0) * 25
+            ln = 70 + 18 * math.sin(4 * t + j)
+            ray = rrect(ln * s + 2, 30, SUN)
+            r = 240 * s
+            put(img, ray, cx + math.sin(math.radians(ang)) * r, cy - math.cos(math.radians(ang)) * r, 1, -ang + 90)
+        disc(img, cx, cy, 175 * s, SUN)
+        disc(img, cx - 45 * s, cy - 45 * s, 50 * s, mix(SUN, WHITE, 0.4), 0.6)
+    else:
+        col = mix(bg, INK, 0.75)
+        for j in range(14):                              # rain
+            ph = ((t - t0) * 1.6 + j * 0.37) % 1
+            x = cx - 220 + (j * 37) % 440
+            y = cy + 110 + ph * 330
+            if s > 0.5:
+                ImageDraw.Draw(img).line([(x, y), (x - 14, y + 44)], fill=BLUE + (int(255 * (1 - ph)),), width=10)
+        _cloud(img, cx, cy, s, col)
+        for tb in a.get('bolts', [t0 + 0.6, t0 + 1.6]):
+            if tb <= t < tb + 0.22:
+                pts = [(cx + 10, cy + 40), (cx - 60, cy + 190), (cx + 5, cy + 190), (cx - 50, cy + 330),
+                       (cx + 90, cy + 150), (cx + 25, cy + 150), (cx + 80, cy + 40)]
+                ImageDraw.Draw(img).polygon(pts, fill=SUN)
+    if a.get('head'):
+        y = a.get('hy', cy + 330)
+        for j, ln in enumerate(a['head']):
+            hh = word_im('A', fit_size(ln[0], ln[1]), tx).height
+            line(img, t, t0 + 0.25 + 0.14 * j, ln[0], ln[1], (ln[2] if len(ln) > 2 else None) or tx, y + hh // 2, ln[3] if len(ln) > 3 else None)
+            y += int(hh * 1.1)
+    if a.get('key') and t >= a.get('kt', t0):
+        kt = a.get('kt', t0)
+        ks = spring(t - kt, 9, 6)
+        disc(img, 330, 1190, 180 * ks, acc)
+        put(img, product(a['key'], 310), 330, 1190 + 6 * math.sin(2 * t), ks)
+        if a.get('price') and t >= a['ts']:
+            st = price_sticker(count_txt(a['price'], k(t, a['ts'], 0.45)), a.get('sub', 'ÇA GRIMPE'), RED)
+            put(img, st, 770, 1190, spring(t - a['ts'], 11, 6), -5)
+
+
+def _street_map(bg, tx):
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    c = mix(bg, tx, 0.13) + (255,)
+    for y in (300, 620, 980, 1300):
+        d.line([(0, y), (W, y + 60)], fill=c, width=34)
+    for x in (180, 520, 880):
+        d.line([(x, 0), (x - 80, H)], fill=c, width=34)
+    d.line([(0, 1500), (W, 200)], fill=c, width=24)
+    return lay
+
+
+_MAPS = {}
+
+
+def k_route(self, img, t, t0, a, th):
+    bg, acc, tx = th
+    key = (bg, tx)
+    if key not in _MAPS: _MAPS[key] = _street_map(bg, tx)
+    img.alpha_composite(_MAPS[key])
+    pts = a['pts']
+    segs = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    tot = sum(segs)
+    p = eio(k(t, t0 + 0.15, a.get('rd', 1.4)))
+    d = ImageDraw.Draw(img)
+    d.line(pts, fill=mix(bg, tx, 0.3), width=26, joint='curve')
+    left, cur, drawn = tot * p, pts[0], [pts[0]]
+    for i, sl in enumerate(segs):
+        if left <= 0: break
+        f = min(1, left / sl)
+        cur = (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f)
+        drawn.append(cur); left -= sl
+    if len(drawn) > 1:
+        d.line(drawn, fill=a.get('rcol', acc), width=26, joint='curve')
+    for q in range(2):
+        ph = ((t - t0) * 1.2 + q * 0.5) % 1
+        ring(img, cur[0], cur[1], 26 + 50 * ph, 6, a.get('rcol', acc), a=1 - ph)
+    disc(img, cur[0], cur[1], 26, WHITE)
+    disc(img, cur[0], cur[1], 16, a.get('rcol', acc))
+    ex, ey = pts[-1]
+    ps = spring(t - (t0 + 0.15 + a.get('rd', 1.4) * 0.8), 9, 5)
+    if ps > 0:                                            # destination pin
+        py = ey - 90 - 30 * (1 - min(1, ps))
+        d.polygon([(ex - 46 * ps, py + 20), (ex + 46 * ps, py + 20), (ex, ey)], fill=a.get('pcol', RED))
+        disc(img, ex, py, 62 * ps, a.get('pcol', RED))
+        disc(img, ex, py, 26 * ps, WHITE)
+    if a.get('tag'):
+        put(img, tag(a['tag'], tx, bg, 36), 540, 220, spring(t - t0 - 0.05, 12, 7))
+    if a.get('head'):
+        y = a.get('hy', 330)
+        for j, ln in enumerate(a['head']):
+            hh = word_im('A', fit_size(ln[0], ln[1]), tx).height
+            line(img, t, t0 + 0.2 + 0.14 * j, ln[0], ln[1], (ln[2] if len(ln) > 2 else None) or tx, y + hh // 2, ln[3] if len(ln) > 3 else None)
+            y += int(hh * 1.1)
+
+
+def k_split(self, img, t, t0, a, th):
+    lb = THEMES[a.get('left', 'cream')]
+    rb = THEMES[a.get('right', 'lime')]
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 540, H], fill=lb[0])
+    tb = a.get('tb', t0 + 0.3)
+    rx = 540
+    d.rectangle([rx, 0, W, H], fill=rb[0])
+    if t < tb + 0.15:                                     # teaser: pulsing question mark until the reveal
+        q = word_im('?', 300, rb[2])
+        put(img, q, 810, 720, spring(t - t0 - 0.3, 8, 5) * (1 + 0.06 * math.sin(6 * t)) * (1 - k(t, tb, 0.15)))
+        put(img, tag('APRÈS', rb[2], rb[0], 40), 810, 240, spring(t - t0 - 0.15, 12, 7))
+    # left: before
+    put(img, tag('AVANT', lb[2], lb[0], 40), 270, 240, spring(t - t0 - 0.05, 12, 7))
+    disc(img, 270, 700, 220 * spring(t - t0, 8, 6), mix(lb[0], lb[2], 0.12))
+    pr = product(a['key'], 430)
+    grey = pr.convert('LA').convert('RGBA')
+    grey.putalpha(pr.getchannel('A'))
+    put(img, grey if t >= tb + 0.3 else pr, 270, 700, spring(t - t0 - 0.1, 9, 6))
+    st = price_sticker(a['price'], a.get('sub', 'REVENDEUR'), RED)
+    put(img, st, 270, 1040, 0.72 * spring(t - t0 - 0.2, 11, 6), -5)
+    if t >= tb + 0.3:
+        p = eo(k(t, tb + 0.3, 0.25))
+        w = st.width * 0.68
+        d.line([(270 - w / 2, 1060), (270 - w / 2 + w * p, 1060 - 50 * p)], fill=INK, width=14)
+    # right: after
+    if t >= tb:
+        ox = rx - 540
+        put(img, tag('APRÈS', rb[2], rb[0], 40), 810 + ox, 240, 1)
+        disc(img, 810 + ox, 700, 220 * spring(t - tb - 0.1, 8, 6), rb[1])
+        put(img, pr, 810 + ox, 700, spring(t - tb - 0.2, 9, 6))
+        y = 1000
+        for j, ln in enumerate(a.get('rlines', [])):
+            hh = word_im('A', fit_size(ln[0], ln[1], 460), rb[2]).height
+            line(img, t, a.get('rt', tb + 0.4) + 0.14 * j, ln[0], ln[1], (ln[2] if len(ln) > 2 else None) or rb[2], y + hh // 2, ln[3] if len(ln) > 3 else None,
+                 cx=810 + int(ox), maxw=470)
+            y += int(hh * 1.15)
+    d.rectangle([536, 0, 544, H], fill=INK)
+
+
+Motion.k_news = k_news
+Motion.k_weather = k_weather
+Motion.k_route = k_route
+Motion.k_split = k_split
