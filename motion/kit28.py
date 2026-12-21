@@ -703,9 +703,9 @@ def k_split(self, img, t, t0, a, th):
     if t < tb + 0.15:                                     # teaser: pulsing question mark until the reveal
         q = word_im('?', 300, rb[2])
         put(img, q, 810, 720, spring(t - t0 - 0.3, 8, 5) * (1 + 0.06 * math.sin(6 * t)) * (1 - k(t, tb, 0.15)))
-        put(img, tag('APRÈS', rb[2], rb[0], 40), 810, 240, spring(t - t0 - 0.15, 12, 7))
+        put(img, tag(a.get('rtag', 'APRÈS'), rb[2], rb[0], 40), 810, 240, spring(t - t0 - 0.15, 12, 7))
     # left: before
-    put(img, tag('AVANT', lb[2], lb[0], 40), 270, 240, spring(t - t0 - 0.05, 12, 7))
+    put(img, tag(a.get('ltag', 'AVANT'), lb[2], lb[0], 40), 270, 240, spring(t - t0 - 0.05, 12, 7))
     disc(img, 270, 700, 220 * spring(t - t0, 8, 6), mix(lb[0], lb[2], 0.12))
     pr = product(a['key'], 430)
     grey = pr.convert('LA').convert('RGBA')
@@ -720,7 +720,7 @@ def k_split(self, img, t, t0, a, th):
     # right: after
     if t >= tb:
         ox = rx - 540
-        put(img, tag('APRÈS', rb[2], rb[0], 40), 810 + ox, 240, 1)
+        put(img, tag(a.get('rtag', 'APRÈS'), rb[2], rb[0], 40), 810 + ox, 240, 1)
         disc(img, 810 + ox, 700, 220 * spring(t - tb - 0.1, 8, 6), rb[1])
         put(img, pr, 810 + ox, 700, spring(t - tb - 0.2, 9, 6))
         y = 1000
