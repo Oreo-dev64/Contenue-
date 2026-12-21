@@ -152,6 +152,11 @@ def big_text(txt, sz, col):
 
 
 @functools.lru_cache(None)
+def pill_cached(txt):
+    return pill(txt, 66, GREEN, INK)
+
+
+@functools.lru_cache(None)
 def meme(name, h):
     """Cut-out photo sticker (white outline) from SCR/singe/<name>_sticker.png, scaled to height h."""
     im = Image.open(os.path.join(SCR, 'singe', name + '_sticker.png')).convert('RGBA')
@@ -252,6 +257,9 @@ class Promo:
             tj = t0 + a.get('stagger', 0.0) * j
             if t < tj: continue
             slam(img, big_text(txt, sz, col), t, tj, 540, a.get('y', 820) + j * sz * 1.1, a.get('rot', -3), 1.8)
+        if a.get('stamp'):
+            txt, col, sz, sub, sy = a['stamp']
+            slam(img, price_stamp(txt, col, sz, sub), t, a.get('ts', t0 + 0.3), 540, sy, -6)
         if a.get('xmark') and t >= t0 + 0.25:
             xmark(img, 540, a.get('y', 820) - 330, 150, k(t, t0 + 0.15, 0.25), RED, 36)
 
@@ -270,8 +278,13 @@ class Promo:
             im = flat(key, 560 if n > 1 else 900, GREEN, 0.45)
             paste(img, im, x, 820 + 40 * (1 - min(1, p)), (0.95 if n > 1 else 1) * min(1.05, p), min(1, p * 2),
                   (j - (n - 1) / 2) * 5)
-        slam(img, big_text('DISCORD EN BIO', 120, GREEN), t, t0 + 0.1, 540, 300, -3, 1.6)
-        cta(img, t, t0 + 0.2, GREEN, y=1250)
+        txt = a.get('txt', 'DISCORD EN BIO')
+        slam(img, big_text(txt, 120, GREEN), t, t0 + 0.1, 540, 300, -3, 1.6)
+        if txt == 'DISCORD EN BIO':
+            cta(img, t, t0 + 0.2, GREEN, y=1250)
+        else:
+            pointer(img, t, t0 + 0.2, GREEN)
+            pop_in(img, pill_cached(txt), t, t0 + 0.28, 540, 1250, s=1.5)
 
     def sfx(self):
         cuts = [s[0] for s in self.scenes[1:]]
