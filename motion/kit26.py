@@ -151,6 +151,13 @@ def big_text(txt, sz, col):
     return stroke_word(txt, sz, col)
 
 
+@functools.lru_cache(None)
+def meme(name, h):
+    """Cut-out photo sticker (white outline) from SCR/singe/<name>_sticker.png, scaled to height h."""
+    im = Image.open(os.path.join(SCR, 'singe', name + '_sticker.png')).convert('RGBA')
+    return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+
+
 class Promo:
     """scenes: list of (t0, kind, dict). kinds: hook, hero, price, minus, rank, grid, slam, auth, cta."""
 
@@ -179,6 +186,9 @@ class Promo:
         col = a.get('col', {'price': RED, 'rank': RED, 'auth': GREEN, 'cta': GREEN, 'minus': GREEN}.get(kind, (80, 80, 96)))
         img = stage2(t, col, 0.7)
         getattr(self, 'k_' + kind)(img, t, t0, a)
+        if a.get('meme'):
+            mx, my = a.get('mpos', (790, 1180))
+            pop_in(img, meme(a['meme'], a.get('mh', 520)), t, t0 + 0.12, mx, my, rot=a.get('mrot', 8), s=1.8)
         captions(img, t, self.ws, y=1440 if self.singe else 1490, skip=self.skip)
         if self.singe:
             sg, env = self.singe
