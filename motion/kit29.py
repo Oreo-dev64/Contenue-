@@ -74,7 +74,7 @@ def k_list(self, img, t, t0, a, th):
     for j, (txt, tj) in enumerate(a['rows']):
         s = spring(t - tj, 10, 6)
         if s <= 0: continue
-        y = 520 + j * 270
+        y = a.get('y0', 520) + j * a.get('gap', 270)
         last = j == len(a['rows']) - 1
         col = acc if last and acc != bg else mix(bg, tx, 0.1)
         fg = (bg if last and acc != bg else tx)
@@ -89,7 +89,7 @@ def k_list(self, img, t, t0, a, th):
         lab = word_im(txt, fit_size(txt, 56, 600), fg)
         card.alpha_composite(lab, (230, 110 - lab.height // 2))
         put(img, card, x, y)
-        if not last and t >= tj + 0.45:                              # red cross on the mistakes
+        if not last and not a.get('nocross') and t >= tj + 0.45:                              # red cross on the mistakes
             p = eo(k(t, tj + 0.45, 0.2))
             d = ImageDraw.Draw(img)
             cx, cy, r = 960, y, 44 * p
@@ -125,15 +125,15 @@ def k_guess(self, img, t, t0, a, th):
 def k_comment(self, img, t, t0, a, th):
     bg, acc, tx = th
     line(img, t, t0 + 0.05, a.get('title', 'TON PRIX'), 110, tx, 320)
-    line(img, t, t0 + 0.2, 'EN COMMENTAIRE', 84, INK, 450, LIME)
+    line(img, t, t0 + 0.2, a.get('sub', 'EN COMMENTAIRE'), 84, INK, 450, LIME)
     s = spring(t - t0 - 0.25, 9, 6)
     w, h = 900, 250
     b = rrect(w, h, WHITE, 60).copy()
     d = ImageDraw.Draw(b)
     d.ellipse([30, 50, 180, 200], fill=mix(acc, WHITE, 0.3) if acc != WHITE else PINK)
     d.text((215, 52), 'toi', font=inter(36, 'SemiBold'), fill=(100, 100, 110))
-    n = int(k(t, t0 + 0.5, 0.8) * 3)
-    txt = ['', 'Je dis', 'Je dis ..', 'Je dis .. €'][n]
+    msg = a.get('msg', 'Je dis .. €')
+    txt = msg[:int(k(t, t0 + 0.5, a.get('td', 0.8)) * len(msg))]
     d.text((215, 110), txt + ('|' if (t * 2) % 1 < 0.5 else ''), font=inter(58, 'Bold'), fill=INK)
     put(img, b, 540, 820, s)
     hp = spring(t - t0 - 1.1, 12, 5)
@@ -184,6 +184,49 @@ def k_year(self, img, t, t0, a, th):
         y += int(hh2 * 1.1)
 
 
+def k_score(self, img, t, t0, a, th):
+    bg, acc, tx = th
+    put(img, tag(a['tag'], tx, bg, 40), 540, 230, spring(t - t0 - 0.05, 12, 7))
+    s = spring(t - t0 - 0.05, 8, 6)
+    disc(img, 540, 820, 380 * s, a.get('dcol', acc))
+    if a.get('key'):
+        put(img, product(a['key'], a.get('ph', 700)), 540, 820 + 8 * math.sin(2 * t), spring(t - t0 - 0.15, 9, 6), -3)
+    elif a.get('smeme'):
+        put(img, sticker(a['smeme'], 600), 540, 820 + 8 * math.sin(2 * t), spring(t - t0 - 0.15, 9, 6), 4)
+    if t >= a['ts']:
+        p = spring(t - a['ts'], 11, 5)
+        put(img, price_sticker(a['score'], 'NOTE DU SINGE', a.get('scol', RED)), 760, 1200, p * 1.15, -7)
+
+
+def k_duel(self, img, t, t0, a, th):
+    bg, acc, tx = th
+    line(img, t, t0 + 0.05, a.get('q', 'IL MET QUOI ?'), 100, tx, 240)
+    sel = a['tsel']
+    for j, (x, tj) in enumerate([(285, a['t1']), (795, a['t2'])]):
+        s = spring(t - tj, 9, 6)
+        if s <= 0: continue
+        won = j == 1 and t >= sel
+        lost = j == 0 and t >= sel
+        card = rrect(470, 820, (LIME if won else mix(bg, tx, 0.12)), 50)
+        put(img, card, x, 860, s * (1 + 0.04 * math.sin(math.pi * k(t, sel, 0.25)) if won else s))
+        if j == 0:
+            st = sticker(a['left'], 560)
+            if lost:
+                g = st.convert('LA').convert('RGBA'); g.putalpha(st.getchannel('A')); st = g
+            put(img, st, x, 830, spring(t - tj - 0.08, 9, 6))
+        else:
+            put(img, product(a['right'], 560), x, 830, spring(t - tj - 0.08, 9, 6))
+        put(img, tag(a['labels'][j], INK, CREAM, 30), x, 1210, spring(t - tj - 0.2, 12, 7))
+        if lost:
+            p = eo(k(t, sel, 0.25)); d = ImageDraw.Draw(img); r = 150 * p
+            d.line([(x - r, 860 - r), (x + r, 860 + r)], fill=RED, width=22)
+            d.line([(x - r, 860 + r), (x + r, 860 - r)], fill=RED, width=22)
+        if won:
+            put(img, tag('CHOIX DU SINGE', PINK, INK, 34), x, 450, spring(t - sel, 12, 6), 5)
+
+
+Motion.k_score = k_score
+Motion.k_duel = k_duel
 Motion.k_photo = k_photo
 Motion.k_zoom = k_zoom
 Motion.k_list = k_list
@@ -203,6 +246,16 @@ def snow(img, t, seed=2):
         y = (ph + sp * t) % (H + 40) - 20
         x = x0 + 30 * math.sin(t * 1.3 + j)
         d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 230))
+
+
+def rain(img, t, seed=4):
+    rng = np.random.default_rng(seed)
+    d = ImageDraw.Draw(img)
+    for j in range(110):
+        x0 = rng.uniform(-200, W); sp = rng.uniform(1400, 2200); ph = rng.uniform(0, H)
+        y = (ph + sp * t) % (H + 100) - 50
+        x = x0 + 0.25 * y % W
+        d.line([(x, y), (x - 14, y + 56)], fill=(210, 225, 255, 200), width=4)
 
 
 class _NoCaps:
@@ -226,6 +279,8 @@ class M29(Motion):
         img = Motion.scene_img(self, i, t)
         if self.scenes[i][2].get('snow'):
             snow(img, t)
+        if self.scenes[i][2].get('rain'):
+            rain(img, t)
         return img
 
     def sfx(self):
@@ -263,6 +318,11 @@ class M29(Motion):
                     put_sig(tj, blip(900), 0.13)
             if kind == 'year':
                 put_sig(a.get('tf', t0 + 0.8), blip(1600), 0.15)
+            if kind == 'score':
+                put_sig(a['ts'], blip(1400), 0.16)
+            if kind == 'duel':
+                for tj in (a['t1'], a['t2']): put_sig(tj, blip(900), 0.13)
+                put_sig(a['tsel'], click(), 0.4)
             if kind == 'photo' and a.get('stamp'):
                 put_sig(a['st'], click(), 0.4)
         return out
