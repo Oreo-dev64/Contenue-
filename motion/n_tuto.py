@@ -172,16 +172,16 @@ def packs(self, img, t, t0, a, th):
 Motion.k_browser = browser
 Motion.k_packs = packs
 
-S_BROWSER = dict(step='ÉTAPE 1 · TAPE SIDORF PLUG', theme='blue', t_type=2.8, t_type_end=4.2, t_enter=4.8,
-                 t_results=5.1, t_click=6.9, label='CLIQUE SUR LE 1ER LIEN', t_label=6.0, pose='selfie')
-S_PACKS = dict(step='ÉTAPE 2', theme='cream', times=[9.9, 10.9, 11.9, 12.9], t_pick=14.6, pose='suit')
+S_BROWSER = dict(step='ÉTAPE 1 · TAPE SIDORF PLUG', theme='blue', t_type=3.4, t_type_end=4.4, t_enter=4.6,
+                 t_results=4.75, t_click=5.6, label='CLIQUE SUR LE 1ER LIEN', t_label=4.8, pose='selfie')
+S_PACKS = dict(step='ÉTAPE 2', theme='cream', times=[7.36, 8.24, 9.28, 10.4], t_pick=11.4, pose='suit')
 
-V = Motion('tuto_plug', 18.0, [
+V = Motion('tuto_plug', 16.4, [
     (0, 'head', {'theme': 'ink', 'y': 560, 'pose': 'shaka',
                  'lines': [('TU VEUX', 120), ('MES CONTACTS ?', 120, INK, LIME), ('TUTO EN 2 ÉTAPES', 60)]}),
-    (2.0, 'browser', S_BROWSER),
-    (9.4, 'packs', S_PACKS),
-    (15.6, 'cta', {'theme': 'lime', 'lines': [('TAPE', 110), ('SIDORF PLUG', 120, LIME, INK)], 'key': 'aero',
+    (1.3, 'browser', S_BROWSER),
+    (6.1, 'packs', S_PACKS),
+    (14.2, 'cta', {'theme': 'lime', 'lines': [('TAPE', 110), ('SIDORF PLUG', 120, LIME, INK)], 'key': 'aero',
                    'pose': 'rock'}),
 ])
 
