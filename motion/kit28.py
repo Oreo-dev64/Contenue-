@@ -329,8 +329,16 @@ class Caps:
 
 
 # ------------------------------------------------------------------ video
+def vo_path(name, ext):
+    for d in (VO, os.path.join(SCR, 'dl_vo24')):
+        f = os.path.join(d, name + ext)
+        if os.path.exists(f):
+            return f
+    return os.path.join(VO, name + ext)
+
+
 def words(name):
-    return [(a, w) for a, w in json.load(open(os.path.join(VO, name + '.json')))]
+    return [(a, w) for a, w in json.load(open(vo_path(name, '.json')))]
 
 
 ORIGINS = [(980, 1700), (100, 200), (540, 1900), (1000, 150), (80, 1500), (540, 0)]
@@ -340,11 +348,11 @@ class Motion:
     """scenes: (t0, kind, dict). kinds: head, product, counter, trio, choice, cta. dict keys: theme, meme..."""
     TR = 0.42
 
-    def __init__(self, name, dur, scenes):
-        self.name, self.dur = name, dur
+    def __init__(self, name, dur, scenes, main=False):
+        self.name, self.dur, self.main = name, dur, main
         self.scenes = sorted(scenes, key=lambda s: s[0])
         self.ws = words(name)
-        self.env = singe.vo_env(os.path.join(VO, name + '.mp3'))
+        self.env = singe.vo_env(vo_path(name, '.mp3'))
         self.caps = Caps(self.ws)
 
     def theme(self, i):
@@ -383,7 +391,8 @@ class Motion:
         acc = th[1] if th[1] not in (INK, BLUE) else LIME
         self.caps.draw(img, t, acc)
         pose = self.scenes[i][2].get('pose', singe.POSES[i % len(singe.POSES)])
-        badge(img, t, self.env, pose, th[1] if th[0] != th[1] else th[2])
+        if not self.main:
+            badge(img, t, self.env, pose, th[1] if th[0] != th[1] else th[2])
         return img.convert('RGB')
 
     # -- kinds
@@ -486,6 +495,10 @@ class Motion:
         bg, acc, tx = th
         self.k_head(img, t, t0, {'lines': a.get('lines', [('MON', 110), ('PROFIL', 150, bg, acc)]),
                                  'y': a.get('y', 330)}, th)
+        if a.get('key'):
+            s = spring(t - t0 - 0.15, 9, 6)
+            disc(img, 290, 1040, 230 * s, acc if acc != bg else tx)
+            put(img, product(a['key'], 400), 290, 1040 + 8 * math.sin(2 * t), s, -5)
         if t >= t0 + 0.3:
             p = spring(t - t0 - 0.3, 8, 5)
             bx = 30 * math.sin(2 * math.pi * 1.4 * (t - t0))
@@ -539,7 +552,7 @@ class Motion:
         return out
 
     def run(self):
-        run(self.name, self.render, self.sfx, os.path.join(VO, self.name + '.mp3'), self.dur)
+        run(self.name, self.render, self.sfx, vo_path(self.name, '.mp3'), self.dur)
 
 
 # ------------------------------------------------------------------ extra scene kinds (news, weather, route, split)
