@@ -264,7 +264,7 @@ class Native:
             if a.get('price'):
                 add(a['price'][2], ding(), 0.1)
                 if a['price'][3]: add(a['price'][3], scratch(), 0.16)
-            if a.get('big'): add(a['big'][1], boom(0.35), 0.28)
+            if a.get('big'): add(max(0.0, a['big'][1]), boom(0.35), 0.28)
             for ts in a.get('shake', []): add(ts, boom(0.3), 0.25)
         return out
 
