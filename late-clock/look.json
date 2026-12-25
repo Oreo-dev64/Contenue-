@@ -1,0 +1,8 @@
+{"level": 4, "ownLook": true, "use": "personal", "core": "The current time on a clock, with hour digits fallen out of place, a crown at the top of the dial and the line Who cares, I'm already late", "asked": "stylish luxury watch clock like the reference picture: cream white ground, royal blue ink, scattered hand-drawn hour digits tumbled into a heap at the bottom, blue crown in the middle, phrase under it", "theme": true, "build": "tea",
+"things": ["watch dial", "crown", "hour digits", "clock hands", "date window", "handwritten note"],
+"ideas": [
+{"name": "Fallen hours", "body": "off-white dial, royal blue pen digits tumbled to the bottom, crown", "holds": "hands and live digits show the time, phrase in the middle", "detail": "no case, no bezel, no minute marks", "own": true, "ground": "#FAF8F3 #0A35B8 dark #071B5E #F3F1EA", "type": "rounded", "rows": "none", "fit": 5, "calm": false},
+{"name": "Blue dial", "body": "full royal blue dial with white batons and crown at twelve", "holds": "white hands show the time, window holds the date", "detail": "no numbers", "own": true, "ground": "#0A35B8 #FFFFFF dark #06205F", "type": "default", "rows": "none", "fit": 4, "calm": false},
+{"name": "Green date window", "body": "deep green field with one large pale date window", "holds": "window holds day number, live time beside it", "detail": "no hands", "own": false, "ground": "#0B4D36 #F2E7C4 dark #07301F", "type": "default", "rows": "none", "fit": 3, "calm": false},
+{"name": "Plain time", "body": "white card, black ink", "holds": "large live digits at the left, phrase in gray", "detail": "no dial", "own": false, "ground": "#FFFFFF #111111 #0A35B8 dark #111318", "type": "default", "rows": "none", "fit": 4, "calm": true}
+]}
